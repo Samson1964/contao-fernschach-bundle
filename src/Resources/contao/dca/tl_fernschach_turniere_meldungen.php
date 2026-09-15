@@ -451,7 +451,7 @@ class tl_fernschach_turniere_meldungen extends Backend
 	/**
 	 * Check permissions to edit table tl_news
 	 *
-	 * @throws AccessDeniedException
+	 * @return void
 	 */
 	public function checkPermission()
 	{
@@ -598,6 +598,21 @@ class tl_fernschach_turniere_meldungen extends Backend
 		return $string;
 	}
 
+	/**
+	 * Hält die Nenngeldbuchungen einer Meldung mit dem Datensatz in Deckung.
+	 *
+	 * Läuft als onsubmit_callback. Zur Meldung gehört eine Sollbuchung über das
+	 * Nenngeld des Turniers; sie wird angelegt oder aktualisiert. Ist ein
+	 * Überweisungsdatum eingetragen, kommt die Habenbuchung dazu; fehlt es,
+	 * wird eine vorhandene Habenbuchung wieder entfernt.
+	 *
+	 * Der Spieler wird über spielerId bestimmt, ersatzweise über die BdF-Nummer.
+	 * Ohne Spieler entsteht keine Buchung.
+	 *
+	 * @param DataContainer $dc Der gespeicherte Meldungsdatensatz
+	 *
+	 * @return void
+	 */
 	public function AktualisiereBuchungen(DataContainer $dc)
 	{
 		//Scope::logToFile('dc->activeRecord:','fernschach.log');
@@ -621,7 +636,10 @@ class tl_fernschach_turniere_meldungen extends Backend
 		{
 			// Kein Spieler zugeordnet, aber Mitgliedsnummer vorhanden - dann Spieler anhand Mitgliedsnummer suchen
 			$spieler = \Schachbulle\ContaoFernschachBundle\Classes\Helper::getSpielerdatensatz(NULL, $dc->activeRecord->memberId);
-			if($spieler->numRows()) $pid = $spieler->memberId;
+			// numRows ist eine Eigenschaft von Database\Result, keine Methode: Der
+			// Aufruf numRows() brach hier mit einem Fatal ab. Und gebraucht wird die
+			// Datensatz-ID des Spielers, nicht seine BdF-Nummer
+			if($spieler->numRows) $pid = $spieler->id;
 		}
 		if(!$pid) return; // Nichts gefunden, keine Buchungen anlegen/aktualisieren
 
@@ -804,7 +822,7 @@ class tl_fernschach_turniere_meldungen extends Backend
 	 *
 	 * @param DataContainer $dc
 	 *
-	 * @return string
+	 * @return void Fehlende Namen werden direkt im Datensatz nachgetragen
 	 */
 	public function setSpielername(DataContainer $dc)
 	{

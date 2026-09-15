@@ -20,7 +20,7 @@ class Turnier extends Backend
 	 *
 	 * @param integer $turnierId     ID des Turniers
 	 *
-	 * @return array                 false, wenn keine Daten gefunden werden
+	 * @return array|false Nenngeldangaben, oder false, wenn kein übergeordnetes Turnier ein Nenngeld festlegt —                 false, wenn keine Daten gefunden werden
 	 *                               Ein Array mit folgenden Werten wird bei true zurückgegeben
 	 *                               'parent' => true/false (übergeordnetes Turnier ja/nein)
 	 *                               'id'     => ID des Turniers

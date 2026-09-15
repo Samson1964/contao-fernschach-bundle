@@ -625,9 +625,13 @@ class tl_fernschach_konten extends Backend
 	}
 
 	/**
-	 * Betrag für Datenbank umwandeln
-	 * @param $varValue       string      z.B. 9,12
-	 * @return                float       z.B. 9.12
+	 * Bereitet einen eingegebenen Betrag für die Datenbank auf.
+	 *
+	 * Aus dem deutschen Komma wird der Punkt, den ein DECIMAL-Feld erwartet.
+	 *
+	 * @param string $varValue Die Eingabe, zum Beispiel 9,12
+	 *
+	 * @return string Der Betrag mit Punkt, zum Beispiel 9.12
 	 */
 	public function putBetrag($varValue)
 	{

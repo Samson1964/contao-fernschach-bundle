@@ -417,8 +417,10 @@ class Helper extends Backend
 	/**
 	 * Funktion Mitgliedschaft
 	 *
-	 * param $typ      1 = Beginn zurückgeben, 2 = Ende zurückgeben
-	 * @return string
+	 * @param mixed $value Inhalt von tl_fernschach_spieler.memberships
+	 * @param int   $typ   1 = Beginn zurückgeben, 2 = Ende zurückgeben
+	 *
+	 * @return int|false Das Datum als JJJJMMTT; false bei einem anderen Typ
 	 */
 	public static function Mitgliedschaft($value, $typ)
 	{
@@ -1090,10 +1092,10 @@ class Helper extends Backend
 	/**
 	 * Spielerdatensatz anhand ID oder Mitgliedsnummer aus tl_fernschach_spieler laden
 	 *
-	 * @param bool $id
-	 * @param bool $member
+	 * @param int|false        $id     ID des Spielers, oder false
+	 * @param int|string|false $member BdF-Mitgliedsnummer, oder false
 	 *
-	 * @return object
+	 * @return \Contao\Database\Result|false Der Datensatz; false ohne Angabe
 	 */
 	public static function getSpielerdatensatz($id = false, $member = false)
 	{
@@ -1155,9 +1157,9 @@ class Helper extends Backend
 	/**
 	 * Turnierdatensatz anhand ID tl_fernschach_turniere laden
 	 *
-	 * @param mixed $id
+	 * @param mixed $id ID des Turniers
 	 *
-	 * @return object
+	 * @return \Contao\Database\Result|false Der Datensatz; false ohne ID
 	 */
 	public static function getTurnierdatensatz($id)
 	{
@@ -1375,9 +1377,9 @@ class Helper extends Backend
 	/**
 	 * Sucht für eine Spieler-ID alle Anmeldungen und Bewerbungen und gibt diese absteigend sortiert nach Meldedatum zurück
 	 *
-	 * @param mixed $id
+	 * @param mixed $id ID des Spielers
 	 *
-	 * @return object
+	 * @return array Liste der Meldungen, neueste zuerst; leer ohne Treffer
 	 */
 	public static function getAnmeldungenBewerbungen($id)
 	{

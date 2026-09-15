@@ -422,7 +422,7 @@ class tl_fernschach_konten_buchungen extends Backend
 	/**
 	 * Prüfe Zugangsrechte für tl_fernschach_spieler
 	 *
-	 * @throws AccessDeniedException
+	 * @return void
 	 */
 	public function checkPermission()
 	{

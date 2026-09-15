@@ -219,7 +219,7 @@ class tl_fernschach_spieler_titel extends Backend
 	/**
 	 * Prüfe Zugangsrechte für tl_fernschach_spieler_titel
 	 *
-	 * @throws AccessDeniedException
+	 * @return void
 	 */
 	public function checkPermission()
 	{

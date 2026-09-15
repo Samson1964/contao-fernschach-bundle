@@ -319,9 +319,9 @@ class tl_fernschach_spieler_mails extends Backend
 	 * ============================================
 	 * Signatur aus Profil laden, wenn das Feld leer ist
 	 *
-	 * @param array $arrRow
+	 * @param mixed $varValue Der gespeicherte Wert des Feldes
 	 *
-	 * @return string
+	 * @return string Der Wert, oder die Signatur aus dem Benutzerprofil, wenn er leer ist
 	 */
 	public function getSignatur($varValue)
 	{

@@ -721,16 +721,4 @@ class Meldeformular_Spieler extends Module
 	// abgestürzt wäre — sie griff auf CalendarModel und Notification zu, also
 	// auf Klassen, die dieses Bundle gar nicht voraussetzt. Sie ist entfallen.
 
-	/*
-	 * Funktion DatumToZeitstempel
-	 * Datum TT.MM.JJJJ in Unix-Timestamp umwandeln
-	 */
-	private function DatumToZeitstempel($string)
-	{
-		$tag = substr($string, 0, 2);
-		$monat = substr($string, 3, 2);
-		$jahr = substr($string, 6, 4);
-		return mktime(0, 0, 0, $monat, $tag, $jahr);
-	}
-
 }

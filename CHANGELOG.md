@@ -1,5 +1,16 @@
 # Fernschach-Verwaltung Changelog
 
+## Version 2.14.1 (2026-09-15)
+
+Statische Prüfung mit PHPStan (Stufe 4) gegen Contao 4.13 und 5.7, beide Läufe mit identischem Ergebnis: 67 Meldungen, davon nach Sichtung zwei echte Fehler, der Rest Altlasten in Kommentaren und totem Code.
+
+* Fix: **Anmeldungen ohne zugeordneten Spieler brachen beim Speichern ab.** Wird eine Turnieranmeldung nur mit BdF-Nummer statt mit Spielerzuordnung gespeichert, suchte der Rückruf den Spieler über die Nummer und rief dann `numRows()` als Methode auf — `Database\Result` kennt nur die Eigenschaft. Fatal seit jeher; zudem wäre als Spieler-ID die BdF-Nummer statt der Datensatz-ID verwendet worden. Beides behoben
+* Fix: Beim Verschieben von Buchungen (Modul *Spieler*, Schaltfläche *Buchungen verschieben*) wurde nach dem Absenden der komplette Inhalt des Formulars als Rohausgabe in die Backend-Seite geschrieben — eine vergessene Debug-Ausgabe
+* Change: In der Rechteprüfung der Turnierliste standen 190 Zeilen, die aus der Rechteprüfung von `tl_page` kopiert waren und hinter einem `return` lagen — sie liefen nie. Entfernt
+* Change: Leerer Methodenstumpf `PLZ::get()` und die unbenutzte Methode `DatumToZeitstempel()` im Meldeformular entfernt
+* Change: Rückgabetypen in den Kommentarblöcken berichtigt (`Database\Result|false`, `array|false`, `void` bei Rückrufen ohne Rückgabe). Erst der genaue Typ hat PHPStan den fatalen Methodenaufruf finden lassen
+* Change: Sieben `@throws AccessDeniedException` entfernt, die aus Kopien stammten — geworfen wird sie nirgends
+
 ## Version 2.14.0 (2026-09-08)
 
 ### Formulare im Frontend

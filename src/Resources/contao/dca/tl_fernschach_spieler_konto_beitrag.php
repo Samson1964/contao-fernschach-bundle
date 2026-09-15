@@ -411,7 +411,7 @@ class tl_fernschach_spieler_konto_beitrag extends Backend
 	/**
 	 * Prüfe Zugangsrechte für tl_fernschach_spieler
 	 *
-	 * @throws AccessDeniedException
+	 * @return void
 	 */
 	public function checkPermission(DataContainer $dc)
 	{

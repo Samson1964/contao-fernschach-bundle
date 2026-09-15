@@ -213,12 +213,9 @@ class ResetUtil extends Backend
 	/**
 	 * Funktion getResets
 	 * ===========================================================================================
-	 * Liefert ein Array mit den global definierten Resetbuchungen sortiert aufsteigend nach Datum
+	 * Sammelt die global definierten Resetbuchungen aufsteigend nach Datum in $this->resets.
 	 *
-	 * @param void
-	 *
-	 * @return array
-	 * Beispiel:
+	 * @return void Das Ergebnis steht anschließend in $this->resets, zum Beispiel:
 	 * Array
 	 * (
 	 *     [0] => Array

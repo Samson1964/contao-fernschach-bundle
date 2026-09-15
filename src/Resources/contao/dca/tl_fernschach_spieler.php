@@ -1856,7 +1856,7 @@ class tl_fernschach_spieler extends Backend
 	/**
 	 * Prüfe Zugangsrechte für tl_fernschach_spieler
 	 *
-	 * @throws AccessDeniedException
+	 * @return void
 	 */
 	public function checkPermission()
 	{
@@ -2550,6 +2550,9 @@ class tl_fernschach_spieler extends Backend
 			</div>';
 		}
 
+
+		// Ohne Datensatz gibt es nichts anzuzeigen; Contao erwartet eine Zeichenkette
+		return '';
 	}
 
 	/**

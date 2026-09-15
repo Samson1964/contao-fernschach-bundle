@@ -16,23 +16,12 @@ class PLZ extends Backend
 	}
 
 	/**
-	 * Postleitzahl (PLZ) einem Bundesland zuordnen
-	 *
-	 * @param $string Postleitzahl
-	 *
-	 * @return array
-	 */
-	public static function get($plz)
-	{
-	}
-
-	/**
 	 * Ermittelt aus der PLZ das Bundesland, wenn das Bundesland nicht ausgewählt wurde
 	 * @throws \Exception
 	 *
-	 * @param DataContainer $dc
+	 * @param DataContainer $dc Der gespeicherte Spielerdatensatz
 	 *
-	 * @return string
+	 * @return void Ein fehlendes Bundesland wird direkt im Datensatz nachgetragen
 	 */
 	public function setBundesland(DataContainer $dc)
 	{

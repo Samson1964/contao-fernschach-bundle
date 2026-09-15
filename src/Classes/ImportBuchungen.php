@@ -321,8 +321,10 @@ class ImportBuchungen extends Backend
 	 * Funktion getTurnierId
 	 * =====================
 	 * Ermittelt zu einem Turniernamen die ID des Turniers. Existiert der Name noch nicht, wird das Turnier neu angelegt
-	 * @param       string - Name des Turniers
-	 * @return      id des Turniers
+	 *
+	 * @param string $string Name des Turniers
+	 *
+	 * @return int ID des Turniers; 0 ohne Namen
 	 */
 	function getTurnierId($string)
 	{
@@ -361,11 +363,13 @@ class ImportBuchungen extends Backend
 	 * Funktion getSpielerId
 	 * =====================
 	 * Ermittelt zu einem Mitgliedsnummer, einem Vor- und Nachnamen die ID des Spielers. Existiert der Spieler noch nicht, wird er neu angelegt
-	 * @param memberId              integer - Mitgliedsnummer
-	 * @param nachname              string - Nachname
-	 * @param vorname               string - Vorname
-	 * @param memberInternationalId string - ICCF-Nummer
-	 * @return                      id des Spielers
+	 *
+	 * @param int|string $memberId              Mitgliedsnummer
+	 * @param string     $nachname              Nachname
+	 * @param string     $vorname               Vorname
+	 * @param string     $memberInternationalId ICCF-Nummer
+	 *
+	 * @return int ID des Spielers; 0, wenn keine Angabe eine Zuordnung erlaubt
 	 */
 	function getSpielerId($memberId, $nachname, $vorname, $memberInternationalId)
 	{
@@ -479,7 +483,8 @@ class ImportBuchungen extends Backend
 	 * Funktion setMemberId
 	 * =====================
 	 * Ermittelt eine neue temporäre Mitgliedsnummer mit Prefix z
-	 * @return                      Nächste freie BdF-Mitgliedsnummer
+	 *
+	 * @return string Nächste freie Nummer der Form z1 bis z9999; z10000, wenn alle belegt sind
 	 */
 	function setMemberId()
 	{

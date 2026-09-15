@@ -167,10 +167,18 @@ class VerschiebeBuchungen extends Backend
 
 	}
 
+	/**
+	 * Baut aus den Formularangaben die Bedingung für die zu verschiebenden Buchungen.
+	 *
+	 * Jede gesetzte Angabe — Datum, Verwendungszweck als Suchwort oder als genaue
+	 * Auswahl — wird zu einer SQL-Bedingung; nicht gesetzte bleiben außen vor.
+	 *
+	 * @param array $daten Die abgeschickten Formularwerte, Feldname => Wert
+	 *
+	 * @return array Zwei Zahlen: wie viele Buchungen gefunden und wie viele verschoben wurden
+	 */
 	public function getImport($daten)
 	{
-		print_r($daten);
-
 		$sql = '';
 		// Datum gesetzt
 		if($daten['datum'])

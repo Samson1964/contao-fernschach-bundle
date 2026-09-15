@@ -38,10 +38,9 @@ class Resetbuchung_2023 extends Backend
 	 * =================================================================
 	 * Sucht nach einer Resetbuchung nach dem 01.04.2023 und gibt true/false zurück
 	 *
-	 * @param integer $id         ID des Spielers
-	 * @param string  $konto      b, n oder h (Beitrag-, Nenngeld- oder Hauptkonto)
+	 * Spieler, Konto und Stichtag kommen aus den Eigenschaften der Klasse.
 	 *
-	 * @return boolean            true/false
+	 * @return bool true, wenn eine Resetbuchung nach dem Stichtag vorhanden ist
 	 */
 	public function getResetbuchung()
 	{

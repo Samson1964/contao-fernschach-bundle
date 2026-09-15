@@ -375,7 +375,7 @@ class tl_fernschach_turniere_bewerbungen extends Backend
 	 *
 	 * @param DataContainer $dc
 	 *
-	 * @return string
+	 * @return void Fehlende Namen werden direkt im Datensatz nachgetragen
 	 */
 	public function setSpielername(DataContainer $dc)
 	{
