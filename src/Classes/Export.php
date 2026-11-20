@@ -22,6 +22,12 @@ class Export extends Backend
 	public $Titeltraeger = array();
 
 	/**
+	 * Spalten des Spielerexports, die Kennungen enthalten und deshalb als
+	 * Text geschrieben werden (@see exportXLS()).
+	 */
+	private const TEXTSPALTEN = array('D', 'P', 'T', 'X', 'Y', 'Z', 'AA', 'AD', 'AE', 'AP', 'AQ', 'AR', 'AT', 'AU');
+
+	/**
 	 * Import the back end user object
 	 */
 	public function __construct()
@@ -49,13 +55,22 @@ class Export extends Backend
 	}
 
 	/**
-	 * Funktion exportTrainer_XLS
+	 * Zeigt das Formular des Spielerexports und liefert nach dem Absenden die Excel-Datei aus.
 	 *
-	 * @param DataContainer $dc
+	 * Spalten mit Kennungen — Kenncode, Postleitzahlen, Telefon- und
+	 * Faxnummern, BdF-, ICCF-, Gast-, Servertester- und Fremdspielernummer,
+	 * IBAN und BIC — werden ausdrücklich als Text geschrieben und als
+	 * Textspalten formatiert. Sonst deutet PhpSpreadsheet sie als Zahl, und
+	 * Excel verfälscht sie: Aus dem Kenncode „1234e567“ würde 1,234E+570,
+	 * aus „00451234“ die Zahl 451234, und lange Ziffernfolgen verlieren ihre
+	 * letzten Stellen.
 	 *
-	 * @return string
+	 * @param DataContainer $dc Der Data Container des Moduls „Spieler“
+	 *
+	 * @return string Das Formular als HTML; leer, wenn der Aufruf nicht dem
+	 *                Schlüssel „exportXLS“ gilt oder das Recht fehlt. Nach dem
+	 *                Absenden wird die Datei gesendet und die Anfrage beendet
 	 */
-
 	public function exportXLS(DataContainer $dc)
 	{
 		if(Input::get('key') != 'exportXLS' || !$this->User->hasAccess('export', 'fernschach_spieler'))
@@ -173,6 +188,17 @@ class Export extends Backend
 			            ->setCellValue('AZ1', 'Fertig')
 			            ->setCellValue('BA1', 'Interner Bereich');
 
+			// Spalten mit Kennungen sind Text, nicht „Standard“: Excel deutet
+			// sonst einen Kenncode wie „1234e567“ als Zahl in
+			// Exponentialschreibweise und streicht führende Nullen
+			foreach (self::TEXTSPALTEN as $strSpalte)
+			{
+				$spreadsheet->getActiveSheet()
+				            ->getStyle($strSpalte.'2:'.$strSpalte.max(2, $recordCount))
+				            ->getNumberFormat()
+				            ->setFormatCode(\PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_TEXT);
+			}
+
 			// Daten schreiben
 			$zeile = 2;
 			foreach($arrExport as $item)
@@ -187,7 +213,7 @@ class Export extends Backend
 				            ->setCellValue('A'.$zeile, $item['id'])
 				            ->setCellValue('B'.$zeile, $item['tstamp'])
 				            ->setCellValue('C'.$zeile, $item['archived'])
-				            ->setCellValue('D'.$zeile, $item['kenncode'])
+				            ->setCellValueExplicit('D'.$zeile, (string) $item['kenncode'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING)
 				            ->setCellValue('E'.$zeile, $item['nachname'])
 				            ->setCellValue('F'.$zeile, $item['vorname'])
 				            ->setCellValue('G'.$zeile, $item['titel'])
@@ -199,22 +225,22 @@ class Export extends Backend
 				            ->setCellValue('M'.$zeile, $item['death'])
 				            ->setCellValue('N'.$zeile, $item['deathday'])
 				            ->setCellValue('O'.$zeile, $item['deathplace'])
-				            ->setCellValue('P'.$zeile, $item['plz'])
+				            ->setCellValueExplicit('P'.$zeile, (string) $item['plz'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING)
 				            ->setCellValue('Q'.$zeile, $item['ort'])
 				            ->setCellValue('R'.$zeile, $item['strasse'])
 				            ->setCellValue('S'.$zeile, $item['adresszusatz'])
-				            ->setCellValue('T'.$zeile, $item['plz2'])
+				            ->setCellValueExplicit('T'.$zeile, (string) $item['plz2'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING)
 				            ->setCellValue('U'.$zeile, $item['ort2'])
 				            ->setCellValue('V'.$zeile, $item['strasse2'])
 				            ->setCellValue('W'.$zeile, $item['adresszusatz2'])
-				            ->setCellValue('X'.$zeile, $item['telefon1'])
-				            ->setCellValue('Y'.$zeile, $item['telefon2'])
-				            ->setCellValue('Z'.$zeile, $item['telefax1'])
-				            ->setCellValue('AA'.$zeile, $item['telefax2'])
+				            ->setCellValueExplicit('X'.$zeile, (string) $item['telefon1'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING)
+				            ->setCellValueExplicit('Y'.$zeile, (string) $item['telefon2'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING)
+				            ->setCellValueExplicit('Z'.$zeile, (string) $item['telefax1'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING)
+				            ->setCellValueExplicit('AA'.$zeile, (string) $item['telefax2'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING)
 				            ->setCellValue('AB'.$zeile, $item['email1'])
 				            ->setCellValue('AC'.$zeile, $item['email2'])
-				            ->setCellValue('AD'.$zeile, $item['memberId'])
-				            ->setCellValue('AE'.$zeile, $item['memberInternationalId'])
+				            ->setCellValueExplicit('AD'.$zeile, (string) $item['memberId'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING)
+				            ->setCellValueExplicit('AE'.$zeile, (string) $item['memberInternationalId'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING)
 				            ->setCellValue('AF'.$zeile, $item['streichung'])
 				            ->setCellValue('AG'.$zeile, $item['mitglied_beginn'])
 				            ->setCellValue('AH'.$zeile, $item['mitglied_ende'])
@@ -225,12 +251,12 @@ class Export extends Backend
 				            ->setCellValue('AM'.$zeile, $item['status'])
 				            ->setCellValue('AN'.$zeile, $item['zuzug'])
 				            ->setCellValue('AO'.$zeile, $item['klassenberechtigung'])
-				            ->setCellValue('AP'.$zeile, $item['gastNummer'])
-				            ->setCellValue('AQ'.$zeile, $item['servertesterNummer'])
-				            ->setCellValue('AR'.$zeile, $item['fremdspielerNummer'])
+				            ->setCellValueExplicit('AP'.$zeile, (string) $item['gastNummer'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING)
+				            ->setCellValueExplicit('AQ'.$zeile, (string) $item['servertesterNummer'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING)
+				            ->setCellValueExplicit('AR'.$zeile, (string) $item['fremdspielerNummer'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING)
 				            ->setCellValue('AS'.$zeile, $item['inhaber'])
-				            ->setCellValue('AT'.$zeile, $item['iban'])
-				            ->setCellValue('AU'.$zeile, $item['bic'])
+				            ->setCellValueExplicit('AT'.$zeile, (string) $item['iban'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING)
+				            ->setCellValueExplicit('AU'.$zeile, (string) $item['bic'], \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING)
 				            ->setCellValue('AV'.$zeile, $item['saldo_h'])
 				            ->setCellValue('AW'.$zeile, $item['saldo_b'])
 				            ->setCellValue('AX'.$zeile, $item['saldo_n'])

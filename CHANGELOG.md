@@ -1,5 +1,10 @@
 # Fernschach-Verwaltung Changelog
 
+## Version 2.14.2 (2026-11-20)
+
+* Fix: **Der Spielerexport verfälschte den Kenncode.** Excel las die Spalte als Zahl: Ein Kenncode wie „1234e567“ erschien als 1,234E+570, einer aus lauter Ziffern verlor führende Nullen. Der Kenncode wird jetzt ausdrücklich als Text geschrieben und die Spalte als Text formatiert
+* Fix: Dasselbe gilt für die übrigen Spalten mit Kennungen, die als Zahl gedeutet werden konnten: Postleitzahlen, Telefon- und Faxnummern, BdF-, ICCF-, Gast-, Servertester- und Fremdspielernummer, IBAN und BIC
+
 ## Version 2.14.1 (2026-09-15)
 
 Statische Prüfung mit PHPStan (Stufe 4) gegen Contao 4.13 und 5.7, beide Läufe mit identischem Ergebnis: 67 Meldungen, davon nach Sichtung zwei echte Fehler, der Rest Altlasten in Kommentaren und totem Code.
