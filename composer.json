@@ -22,7 +22,7 @@
         "contao/core-bundle": "^4.13 || ^5.0",
         "contao/newsletter-bundle": "^4.13 || ^5.0",
         "menatwork/contao-multicolumnwizard-bundle": "^3.6 || ^4.0",
-        "schachbulle/contao-helper-bundle": "^2.0",
+        "schachbulle/contao-helper-bundle": "^2.0 || ^3.0",
         "phpoffice/phpspreadsheet": "^1.29 || ^2.0 || ^3.0"
     },
     "conflict": {

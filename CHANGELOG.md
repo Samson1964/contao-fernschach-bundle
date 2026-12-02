@@ -1,5 +1,10 @@
 # Fernschach-Verwaltung Changelog
 
+## Version 2.15.1 (2026-12-02)
+
+* Fix: **Das Update von 1.9.x blieb stillschweigend bei 1.9.6 stehen**, sobald eine andere Erweiterung das Helper-Bundle 3.x mitgebracht hatte. Verlangt wurde `^2.0`; Composer fand keine Lösung und behielt die alte Fassung, ohne einen Fehler zu melden. Jetzt ist `^2.0 || ^3.0` erlaubt. Die Fernschach-Verwaltung benutzt nur die Klasse `Helper` (`getDate`, `putDate`, `sortArrayByFields`), die in 3.0.0 unverändert ist; entfallen sind dort nur die DeWIS-Insert-Tags, die hier nicht vorkommen
+* Fix: Das README nannte als Voraussetzung PHP 7.4; verlangt wird seit 2.0.0 PHP 8.1
+
 ## Version 2.15.0 (2026-12-02)
 
 * Add: **SEPA-Lastschrift Beitrag.** Neue Schaltfläche im Modul *Spieler*: erzeugt aus allen Mitgliedern mit SEPA-Mandat Beitrag eine Sammellastschrift im Format pain.008.001.08 (SEPA-XML) zum Einlesen in StarMoney Business. Eingezogen wird der offene Saldo des Beitragskontos zu einem Stichtag oder wahlweise ein fester Jahresbeitrag für alle mit laufender Mitgliedschaft. Mandatsreferenz ist `BDF-` und die BdF-Nummer. Eine Vorschau zeigt Anzahl, Summe, alle Posten und die übersprungenen Mitglieder mit Grund (keine BdF-Nummer, IBAN fehlt oder ungültig, kein Datum der Mandatsunterschrift …). Die Funktion bucht nichts. Siehe docs/SEPA_LASTSCHRIFT.md

@@ -35,13 +35,13 @@ Entwickelt für und im Einsatz beim [Deutschen Fernschachbund (BdF)](https://www
 
 | Baustein | Version |
 | --- | --- |
-| PHP | 7.4 oder 8.x |
+| PHP | 8.1 oder neuer |
 | Contao | 4.13 LTS oder 5.x |
 
 Mitinstalliert werden:
 
-* `schachbulle/contao-helper-bundle` — gemeinsame Hilfsfunktionen und der
-  Formularbaukasten der Meldeformulare
+* `schachbulle/contao-helper-bundle` (2.x oder 3.x) — gemeinsame
+  Hilfsfunktionen und der Formularbaukasten der Meldeformulare
 * `menatwork/contao-multicolumnwizard-bundle` — mehrspaltige Eingabefelder
   (Mitgliedschaften, Normen, Reset-Buchungen)
 * `contao/newsletter-bundle` — Grundlage der Serienmail-Funktion
