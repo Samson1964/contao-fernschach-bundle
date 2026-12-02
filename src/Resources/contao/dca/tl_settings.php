@@ -19,6 +19,7 @@ use Contao\Backend;
  */
 $GLOBALS['TL_DCA']['tl_settings']['palettes']['__selector__'][] = 'fernschach_resetActive';
 $GLOBALS['TL_DCA']['tl_settings']['palettes']['default'] .= ';{fernschach_legend:hide},fernschach_beitrittsformular,fernschach_resetActive,fernschach_memberDefault,fernschach_memberFernschach,fernschach_newsletter,fernschach_emailVon,fernschach_emailAdresse,fernschach_turnierdirektorName,fernschach_turnierdirektorEmail,fernschach_schatzmeisterName,fernschach_schatzmeisterEmail,fernschach_hinweis_kontoauszug,fernschach_check_turnieranmeldung';
+$GLOBALS['TL_DCA']['tl_settings']['palettes']['default'] .= ';{fernschach_sepa_legend:hide},fernschach_sepa_name,fernschach_sepa_glaeubigerId,fernschach_sepa_iban,fernschach_sepa_bic';
 $GLOBALS['TL_DCA']['tl_settings']['subpalettes']['fernschach_resetActive'] = 'fernschach_resetRecords';
 
 /**
@@ -284,8 +285,132 @@ $GLOBALS['TL_DCA']['tl_settings']['fields']['fernschach_check_turnieranmeldung']
 	)
 );
 
+// SEPA-Lastschrift: das Vereinskonto, auf das die Beiträge eingezogen werden
+$GLOBALS['TL_DCA']['tl_settings']['fields']['fernschach_sepa_name'] = array
+(
+	'label'                   => &$GLOBALS['TL_LANG']['tl_settings']['fernschach_sepa_name'],
+	'inputType'               => 'text',
+	'eval'                    => array
+	(
+		'maxlength'           => 70,
+		'tl_class'            => 'w50 clr',
+	),
+);
+
+$GLOBALS['TL_DCA']['tl_settings']['fields']['fernschach_sepa_glaeubigerId'] = array
+(
+	'label'                   => &$GLOBALS['TL_LANG']['tl_settings']['fernschach_sepa_glaeubigerId'],
+	'inputType'               => 'text',
+	'eval'                    => array
+	(
+		'maxlength'           => 35,
+		'tl_class'            => 'w50',
+	),
+	'save_callback'           => array
+	(
+		array('tl_settings_fernschach', 'pruefeGlaeubigerId')
+	),
+);
+
+$GLOBALS['TL_DCA']['tl_settings']['fields']['fernschach_sepa_iban'] = array
+(
+	'label'                   => &$GLOBALS['TL_LANG']['tl_settings']['fernschach_sepa_iban'],
+	'inputType'               => 'text',
+	'eval'                    => array
+	(
+		'maxlength'           => 42,
+		'tl_class'            => 'w50',
+	),
+	'save_callback'           => array
+	(
+		array('tl_settings_fernschach', 'pruefeIban')
+	),
+);
+
+$GLOBALS['TL_DCA']['tl_settings']['fields']['fernschach_sepa_bic'] = array
+(
+	'label'                   => &$GLOBALS['TL_LANG']['tl_settings']['fernschach_sepa_bic'],
+	'inputType'               => 'text',
+	'eval'                    => array
+	(
+		'maxlength'           => 11,
+		'tl_class'            => 'w50',
+	),
+	'save_callback'           => array
+	(
+		array('tl_settings_fernschach', 'pruefeBic')
+	),
+);
+
 class tl_settings_fernschach extends Backend
 {
+
+	/**
+	 * Prüft die IBAN des Vereinskontos und speichert sie in Datenform.
+	 *
+	 * Gespeichert wird ohne Leerzeichen in Großbuchstaben — so, wie sie in
+	 * die Lastschriftdatei gehört. Ein leeres Feld ist erlaubt; dann bietet
+	 * die SEPA-Seite keine Datei an.
+	 *
+	 * @param mixed $varValue Die Eingabe, etwa „DE02 1203 0000 0000 2020 51“
+	 *
+	 * @return string Die IBAN ohne Leerzeichen, oder leer
+	 *
+	 * @throws \Exception Wenn Form oder Prüfziffer nicht stimmen; Contao zeigt die Meldung am Feld
+	 */
+	public function pruefeIban($varValue)
+	{
+		$strIban = \Schachbulle\ContaoFernschachBundle\Classes\Sepa\Zeichen::iban((string) $varValue);
+
+		if ('' !== $strIban && !\Schachbulle\ContaoFernschachBundle\Classes\Sepa\Zeichen::ibanGueltig($strIban))
+		{
+			throw new \Exception('Die IBAN ist ungültig: Form oder Prüfziffer stimmt nicht.');
+		}
+
+		return $strIban;
+	}
+
+	/**
+	 * Prüft den BIC des Vereinskontos und speichert ihn in Großbuchstaben.
+	 *
+	 * @param mixed $varValue Die Eingabe; leer ist erlaubt, im SEPA-Raum genügt die IBAN
+	 *
+	 * @return string Der BIC ohne Leerzeichen, oder leer
+	 *
+	 * @throws \Exception Wenn der BIC nicht 8 oder 11 Zeichen der vorgeschriebenen Form hat
+	 */
+	public function pruefeBic($varValue)
+	{
+		$strBic = \Schachbulle\ContaoFernschachBundle\Classes\Sepa\Zeichen::bic((string) $varValue);
+
+		if ('' !== $strBic && !\Schachbulle\ContaoFernschachBundle\Classes\Sepa\Zeichen::bicGueltig($strBic))
+		{
+			throw new \Exception('Der BIC ist ungültig: erwartet werden 8 oder 11 Zeichen.');
+		}
+
+		return $strBic;
+	}
+
+	/**
+	 * Prüft die Gläubiger-Identifikationsnummer und speichert sie in Großbuchstaben ohne Leerzeichen.
+	 *
+	 * @param mixed $varValue Die Eingabe, etwa „DE98ZZZ09999999999“
+	 *
+	 * @return string Die Gläubiger-ID, oder leer
+	 *
+	 * @throws \Exception Wenn Form oder Prüfziffern nicht stimmen
+	 */
+	public function pruefeGlaeubigerId($varValue)
+	{
+		$strId = strtoupper((string) preg_replace('/\s+/', '', (string) $varValue));
+
+		if ('' !== $strId && !\Schachbulle\ContaoFernschachBundle\Classes\Sepa\Zeichen::glaeubigerIdGueltig($strId))
+		{
+			throw new \Exception('Die Gläubiger-ID ist ungültig: Form oder Prüfziffer stimmt nicht.');
+		}
+
+		return $strId;
+	}
 
 	/**
 	 * Bereitet einen eingegebenen Betrag für die Datenbank auf.

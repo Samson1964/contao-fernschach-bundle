@@ -31,6 +31,7 @@ $GLOBALS['TL_LANG']['tl_user_group']['fernschach_spieler_optionen'] = array
 	'create'         => 'Global: Spieler neu anlegen',
 	'import'         => 'Global: Spieler importieren',
 	'export'         => 'Global: Spieler exportieren',
+	'sepa'           => 'Global: SEPA-Lastschrift erzeugen',
 	'all'            => 'Global: Mehrere Spieler bearbeiten',
 	'edit'           => 'Datensatz: Spieler bearbeiten',
 	'copy'           => 'Datensatz: Spieler kopieren',

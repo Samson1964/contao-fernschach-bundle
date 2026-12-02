@@ -27,6 +27,12 @@ $GLOBALS['TL_LANG']['tl_settings']['fernschach_schatzmeisterEmail'] = array('E-M
 $GLOBALS['TL_LANG']['tl_settings']['fernschach_hinweis_kontoauszug'] = array('Hinweis Kontoauszug','Hinweistext statt der Kontoauszug-Ausgabe, wenn Benutzer kein BdF-Mitglied ist.');
 $GLOBALS['TL_LANG']['tl_settings']['fernschach_check_turnieranmeldung'] = array('Prüfungen bei Turnieranmeldungen','Welche Voraussetzungen eine Anmeldung oder Bewerbung erfüllen muss. Ohne Auswahl gelten alle Prüfungen. Option 2 wirkt nur zusammen mit Option 1.');
 
+$GLOBALS['TL_LANG']['tl_settings']['fernschach_sepa_legend'] = 'Fernschach-Verwaltung: SEPA-Lastschrift';
+$GLOBALS['TL_LANG']['tl_settings']['fernschach_sepa_name'] = array('Kontoinhaber Vereinskonto', 'Name des Vereins, wie er auf den Kontoauszügen der Mitglieder als Zahlungsempfänger erscheint, höchstens 70 Zeichen.');
+$GLOBALS['TL_LANG']['tl_settings']['fernschach_sepa_glaeubigerId'] = array('Gläubiger-ID', 'Gläubiger-Identifikationsnummer des Vereins von der Bundesbank, etwa DE98ZZZ09999999999.');
+$GLOBALS['TL_LANG']['tl_settings']['fernschach_sepa_iban'] = array('IBAN Vereinskonto', 'IBAN des Kontos, auf das die Beiträge eingezogen werden. Sie muss genau dem Konto entsprechen, in das die Datei in StarMoney eingelesen wird.');
+$GLOBALS['TL_LANG']['tl_settings']['fernschach_sepa_bic'] = array('BIC Vereinskonto', 'Kann leer bleiben: Im SEPA-Raum genügt die IBAN.');
+
 $GLOBALS['TL_LANG']['tl_settings']['fernschach_resetKontenOptions'] = array
 (
 	'h' => 'Hauptkonto',

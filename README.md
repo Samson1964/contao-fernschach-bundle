@@ -96,6 +96,10 @@ Alle Einstellungen stehen unter *System → Einstellungen* in der Legende
 | Hinweis Kontoauszug | Text, der im Frontend statt des Kontoauszugs erscheint, wenn der angemeldete Benutzer kein BdF-Mitglied ist |
 | Prüfungen bei Turnieranmeldungen | Welche Voraussetzungen eine Anmeldung oder Bewerbung erfüllen muss (siehe unten). Ohne Auswahl gelten alle Prüfungen |
 
+In der eigenen Legende **Fernschach-Verwaltung: SEPA-Lastschrift** stehen
+Kontoinhaber, Gläubiger-ID, IBAN und BIC des Vereinskontos für die
+[SEPA-Lastschrift](#sepa-lastschrift-beitrag).
+
 ### Prüfungen bei Turnieranmeldungen
 
 Die Einstellung bestimmt, was eine Anmeldung **und** eine Bewerbung bestehen muss.
@@ -443,8 +447,9 @@ Die Erweiterung meldet zwei eigene Rechtegruppen an, die in Benutzern und
 Benutzergruppen gepflegt werden.
 
 **Spieler-Rechte** (`fernschach_spieler`): Anlegen, Importieren, Exportieren,
-Mehrfachbearbeitung, Bearbeiten, Kopieren, Löschen, Buchungen anzeigen,
-Veröffentlichen-Status setzen, Infobox anzeigen, Fertig-Status setzen.
+Mehrfachbearbeitung, SEPA-Lastschrift erzeugen, Bearbeiten, Kopieren, Löschen,
+Buchungen anzeigen, Veröffentlichen-Status setzen, Infobox anzeigen,
+Fertig-Status setzen.
 
 **Buchungen-Rechte** (`fernschach_konto`): Importieren, Anlegen, Bearbeiten,
 Löschen, Kopieren, Veröffentlichen-Status setzen, Infobox anzeigen,
@@ -499,6 +504,18 @@ Die letzte Spalte **Interner Bereich** zeigt, ob dem Spieler ein
 Frontend-Mitgliedskonto zugeordnet ist: *Ja*, *Ja (gesperrt)* bei einem
 deaktivierten Konto oder *Nein*. Ohne Konto kann sich der Spieler nicht anmelden
 und weder Turniermeldungen abgeben noch seinen Kontoauszug einsehen.
+
+### SEPA-Lastschrift Beitrag
+
+Schaltfläche **SEPA-Lastschrift** im Modul *Spieler*: erzeugt aus allen
+Mitgliedern mit SEPA-Mandat Beitrag eine Sammellastschrift im Format
+**pain.008.001.08** zum Einlesen in StarMoney Business. Eingezogen wird der
+offene Saldo des Beitragskontos oder wahlweise ein fester Jahresbeitrag; die
+Mandatsreferenz ist `BDF-` und die BdF-Nummer. Vor dem Herunterladen zeigt eine
+Vorschau Summe, Posten und die übersprungenen Mitglieder mit Grund. Gebucht wird
+dabei nichts.
+
+Einrichtung, Felder und Ablauf: [docs/SEPA_LASTSCHRIFT.md](docs/SEPA_LASTSCHRIFT.md).
 
 ### ICCF-Wertungsliste importieren
 
@@ -643,6 +660,7 @@ mit einem Fehler abzubrechen.
 * [Anmeldungen zu Mannschaftsturnieren](docs/TURNIERANMELDUNGEN_MANNSCHAFT.md)
 * [Meldungen zuweisen](docs/MELDUNGEN_ZUWEISEN.md)
 * [Beitrittserklärung](docs/BEITRITTSERKLAERUNG.md)
+* [SEPA-Lastschrift Beitrag](docs/SEPA_LASTSCHRIFT.md)
 * [Wartungsarbeiten](docs/WARTUNG.md)
 
 ## Lizenz

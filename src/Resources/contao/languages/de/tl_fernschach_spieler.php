@@ -130,6 +130,7 @@ $GLOBALS['TL_LANG']['tl_fernschach_spieler']['beitrag2026'] = array('Beitrag 202
 
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['sepaBeitrag_legend'] = 'SEPA-Mandat Beiträge';
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['sepaBeitrag'] = array('SEPA-Mandat Beitrag', 'Das SEPA-Mandat für den Beitragseinzug liegt vor.');
+$GLOBALS['TL_LANG']['tl_fernschach_spieler']['sepaBeitragDatum'] = array('Datum der Unterschrift', 'Tag, an dem das Mitglied das SEPA-Mandat unterschrieben hat. Jede Lastschrift muss es angeben; ohne Datum bleibt das Mitglied beim Lastschrift-Export außen vor, sofern dort kein Ersatzdatum eingetragen wird.');
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['sepaBeitragDatei'] = array('Datei', 'Datei auswählen');
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['sepaBeitragbox'] = array('Vorschau', 'Vorschau und Link zur Datei');
 
@@ -183,6 +184,7 @@ $GLOBALS['TL_LANG']['tl_fernschach_spieler']['nenngeldkonto'] = array('Nenngeldk
 
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['importSpieler'] = array('Import Spieler', 'Neue Spieler importieren bzw. alte Spieler ergänzen');
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['exportXLS'] = array('Export Spieler', 'Excel-Export der ausgewählten Spieler');
+$GLOBALS['TL_LANG']['tl_fernschach_spieler']['exportSEPA'] = array('SEPA-Lastschrift', 'Sammellastschrift Beitrag als SEPA-XML (pain.008) für StarMoney erzeugen');
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['setNewsletter'] = array('Serienmail', 'Aktuelle Spielerliste in Serienmail-Newsletter-Archiv exportieren.');
 // Der zweite Wert ist nicht nur der Tooltip der Schaltfläche: Contao hängt
 // ihn auch an die Überschrift der Seite an. Deshalb kurz halten; die

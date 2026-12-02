@@ -1,5 +1,13 @@
 # Fernschach-Verwaltung Changelog
 
+## Version 2.15.0 (2026-12-02)
+
+* Add: **SEPA-Lastschrift Beitrag.** Neue Schaltfläche im Modul *Spieler*: erzeugt aus allen Mitgliedern mit SEPA-Mandat Beitrag eine Sammellastschrift im Format pain.008.001.08 (SEPA-XML) zum Einlesen in StarMoney Business. Eingezogen wird der offene Saldo des Beitragskontos zu einem Stichtag oder wahlweise ein fester Jahresbeitrag für alle mit laufender Mitgliedschaft. Mandatsreferenz ist `BDF-` und die BdF-Nummer. Eine Vorschau zeigt Anzahl, Summe, alle Posten und die übersprungenen Mitglieder mit Grund (keine BdF-Nummer, IBAN fehlt oder ungültig, kein Datum der Mandatsunterschrift …). Die Funktion bucht nichts. Siehe docs/SEPA_LASTSCHRIFT.md
+* Add: Einstellungen *Fernschach-Verwaltung: SEPA-Lastschrift* mit Kontoinhaber, Gläubiger-ID, IBAN und BIC des Vereinskontos; IBAN, BIC und Gläubiger-ID werden beim Speichern geprüft
+* Add: Spielerfeld *Datum der Unterschrift* unter *SEPA-Mandat Beitrag*. Jede Lastschrift muss es angeben; für Mitglieder ohne Datum lässt sich beim Erstellen ein Ersatzdatum vorgeben
+* Add: Spielerrecht *Global: SEPA-Lastschrift erzeugen*
+* Add: Tests prüfen jede erzeugte Datei gegen das amtliche XML-Schema
+
 ## Version 2.14.2 (2026-11-20)
 
 * Fix: **Der Spielerexport verfälschte den Kenncode.** Excel las die Spalte als Zahl: Ein Kenncode wie „1234e567“ erschien als 1,234E+570, einer aus lauter Ziffern verlor führende Nullen. Der Kenncode wird jetzt ausdrücklich als Text geschrieben und die Spalte als Text formatiert

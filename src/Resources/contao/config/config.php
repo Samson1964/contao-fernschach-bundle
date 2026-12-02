@@ -38,6 +38,7 @@ $GLOBALS['BE_MOD']['fernschach'] = array
 			'tl_fernschach_spieler_titel',
 		),
 		'exportXLS'           => array('Schachbulle\ContaoFernschachBundle\Classes\Export', 'exportXLS'),
+		'exportSEPA'          => array('Schachbulle\ContaoFernschachBundle\Classes\Sepa\Seite', 'exportSEPA'),
 		'importSpieler'       => array('Schachbulle\ContaoFernschachBundle\Classes\ImportSpieler', 'run'),
 		'importBuchungen'     => array('Schachbulle\ContaoFernschachBundle\Classes\ImportBuchungen', 'run'),
 		'verschiebeBuchungen' => array('Schachbulle\ContaoFernschachBundle\Classes\VerschiebeBuchungen', 'run'),

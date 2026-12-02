@@ -66,4 +66,28 @@ class Einstellungen
 	{
 		return \in_array((string) $strPruefung, self::pruefungen(), true);
 	}
+
+	/**
+	 * Liefert das Vereinskonto für die SEPA-Lastschrift aus den Einstellungen.
+	 *
+	 * IBAN, BIC und Gläubiger-ID werden in Datenform gebracht (ohne
+	 * Leerzeichen, Großbuchstaben), auch wenn sie noch aus einer Zeit ohne
+	 * Prüfung beim Speichern stammen. Ob die Angaben stimmen, prüft
+	 * Sepa\Seite::pruefeAuftraggeber().
+	 *
+	 * @return array{name: string, iban: string, bic: string, glaeubigerId: string}
+	 *         Die Angaben; nicht ausgefüllte Felder als leere Zeichenkette
+	 */
+	public static function sepaAuftraggeber()
+	{
+		$fnDaten = static function ($varWert) { return strtoupper((string) preg_replace('/\s+/', '', (string) $varWert)); };
+
+		return array
+		(
+			'name'         => trim(StringUtil::decodeEntities((string) Config::get('fernschach_sepa_name'))),
+			'iban'         => $fnDaten(Config::get('fernschach_sepa_iban')),
+			'bic'          => $fnDaten(Config::get('fernschach_sepa_bic')),
+			'glaeubigerId' => $fnDaten(Config::get('fernschach_sepa_glaeubigerId')),
+		);
+	}
 }

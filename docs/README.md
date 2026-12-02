@@ -47,4 +47,5 @@
 
 * [Anmeldungen zu Einzelturnieren](TURNIERANMELDUNGEN_EINZEL.md)
 * [Anmeldungen zu Mannschaftsturnieren](TURNIERANMELDUNGEN_MANNSCHAFT.md)
+* [SEPA-Lastschrift Beitrag](SEPA_LASTSCHRIFT.md)
 * [Wartungsarbeiten](WARTUNG.md)

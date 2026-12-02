@@ -87,6 +87,13 @@ $GLOBALS['TL_DCA']['tl_fernschach_spieler'] = array
 				'icon'                => 'bundles/contaofernschach/images/exportEXCEL.gif',
 				'attributes'          => 'onclick="Backend.getScrollOffset();"',
 			),
+			'exportSEPA' => array
+			(
+				'label'               => &$GLOBALS['TL_LANG']['tl_fernschach_spieler']['exportSEPA'],
+				'href'                => 'key=exportSEPA',
+				'icon'                => 'bundles/contaofernschach/images/sepa_on.png',
+				'attributes'          => 'onclick="Backend.getScrollOffset();"',
+			),
 			'setNewsletter' => array
 			(
 				'label'               => &$GLOBALS['TL_LANG']['tl_fernschach_spieler']['setNewsletter'],
@@ -239,7 +246,7 @@ $GLOBALS['TL_DCA']['tl_fernschach_spieler'] = array
 		'honor_president'             => 'honor_president_date',
 		'honor_member'                => 'honor_member_date',
 		'sepaNenngeld'                => 'sepaNenngeldDatei,sepaNenngeldbox',
-		'sepaBeitrag'                 => 'sepaBeitragDatei,sepaBeitragbox',
+		'sepaBeitrag'                 => 'sepaBeitragDatum,sepaBeitragDatei,sepaBeitragbox',
 		'isDeletion'                  => 'streichung',
 		'membercheck'                 => 'membercheck_date,membercheck_info',
 	),
@@ -1613,6 +1620,20 @@ $GLOBALS['TL_DCA']['tl_fernschach_spieler'] = array
 			),
 			'sql'                     => "char(1) NOT NULL default ''"
 		),
+		// Tag der Unterschrift unter das Mandat; gehört in jede Lastschrift (DtOfSgntr)
+		'sepaBeitragDatum' => array
+		(
+			'label'                   => &$GLOBALS['TL_LANG']['tl_fernschach_spieler']['sepaBeitragDatum'],
+			'exclude'                 => true,
+			'inputType'               => 'text',
+			'eval'                    => array
+			(
+				'rgxp'                => 'date',
+				'datepicker'          => true,
+				'tl_class'            => 'w50 wizard clr'
+			),
+			'sql'                     => "varchar(10) NOT NULL default ''"
+		),
 		'sepaBeitragDatei' => array
 		(
 			'label'                   => &$GLOBALS['TL_LANG']['tl_fernschach_spieler']['sepaBeitragDatei'],
@@ -1868,6 +1889,7 @@ class tl_fernschach_spieler extends Backend
 		// Zugriff auf globale Operationen prüfen
 		if(!$this->User->hasAccess('import', 'fernschach_spieler')) unset($GLOBALS['TL_DCA']['tl_fernschach_spieler']['list']['global_operations']['importSpieler']);
 		if(!$this->User->hasAccess('export', 'fernschach_spieler')) unset($GLOBALS['TL_DCA']['tl_fernschach_spieler']['list']['global_operations']['exportXLS']);
+		if(!$this->User->hasAccess('sepa', 'fernschach_spieler')) unset($GLOBALS['TL_DCA']['tl_fernschach_spieler']['list']['global_operations']['exportSEPA']);
 		if(!$this->User->hasAccess('all', 'fernschach_spieler')) unset($GLOBALS['TL_DCA']['tl_fernschach_spieler']['list']['global_operations']['all']);
 		if(!$this->User->hasAccess('create', 'fernschach_spieler')) $GLOBALS['TL_DCA']['tl_fernschach_spieler']['config']['closed'] = true;
 
@@ -1930,6 +1952,14 @@ class tl_fernschach_spieler extends Backend
 						if(!$this->User->hasAccess('export', 'fernschach_spieler'))
 						{
 							Scope::log('Fernschach-Verwaltung: Keine Rechte, um Spieler zu exportieren.', __METHOD__, ContaoContext::ERROR);
+							$this->redirect('contao/main.php?act=error');
+						}
+						break;
+
+					case 'exportSEPA': // SEPA-Lastschrift erzeugen
+						if(!$this->User->hasAccess('sepa', 'fernschach_spieler'))
+						{
+							Scope::log('Fernschach-Verwaltung: Keine Rechte, um eine SEPA-Lastschrift zu erzeugen.', __METHOD__, ContaoContext::ERROR);
 							$this->redirect('contao/main.php?act=error');
 						}
 						break;

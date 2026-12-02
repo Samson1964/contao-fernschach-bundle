@@ -1,0 +1,158 @@
+<?php
+/**
+ * Backend-Vorlage: SEPA-Lastschrift Beitrag (Modul Spieler, key=exportSEPA,
+ * siehe Classes\Sepa\Seite)
+ *
+ * Oben das Vereinskonto aus den Einstellungen, darunter das Formular, nach
+ * „Vorschau“ die Posten und die übersprungenen Mitglieder. Alle Werte kommen
+ * unmaskiert an und laufen durch $this->m().
+ *
+ * Feld-Markup wie in Contaos eigenen Formularen: Kasten „tl_tbox cf“, Felder
+ * „widget w50“ — ohne „cf“ ragen die Felder aus dem Kasten.
+ */
+?>
+<div id="tl_buttons">
+	<a href="<?= $this->zurueck ?>" class="header_back" title="<?= $this->m($GLOBALS['TL_LANG']['MSC']['backBTTitle'] ?? 'Zurück') ?>" accesskey="b"><?= $this->m($GLOBALS['TL_LANG']['MSC']['backBT'] ?? 'Zurück') ?></a>
+</div>
+
+<?= $this->meldungen ?>
+
+<form action="<?= $this->aktion ?>" class="tl_form tl_edit_form" method="post" data-turbo="false">
+	<div class="tl_formbody_edit">
+		<input type="hidden" name="FORM_SUBMIT" value="<?= $this->m($this->formular) ?>">
+		<input type="hidden" name="REQUEST_TOKEN" value="<?= $this->m($this->token) ?>">
+
+		<h2 class="sub_headline">SEPA-Lastschrift Beitrag</h2>
+
+		<div class="tl_tbox cf">
+			<div class="widget clr">
+				<h3>Vereinskonto (aus den Einstellungen)</h3>
+				<?php if ($this->fehlerAuftraggeber): ?>
+					<p class="tl_error">Bevor eine Datei entstehen kann, fehlen in den Einstellungen unter <em>System → Einstellungen → Fernschach-Verwaltung: SEPA-Lastschrift</em> noch Angaben:</p>
+					<ul>
+						<?php foreach ($this->fehlerAuftraggeber as $strFehler): ?>
+							<li><?= $this->m($strFehler) ?></li>
+						<?php endforeach; ?>
+					</ul>
+				<?php else: ?>
+					<p><?= $this->m($this->auftraggeber['name']) ?> · IBAN <?= $this->m($this->auftraggeber['iban']) ?><?= '' !== $this->auftraggeber['bic'] ? ' · BIC '.$this->m($this->auftraggeber['bic']) : '' ?> · Gläubiger-ID <?= $this->m($this->auftraggeber['glaeubigerId']) ?></p>
+					<p class="tl_help tl_tip">Die IBAN muss genau dem Konto in StarMoney entsprechen; dort muss auch die Gläubiger-ID eingetragen sein.</p>
+				<?php endif; ?>
+			</div>
+		</div>
+
+		<?php if (!$this->fehlerAuftraggeber): ?>
+
+			<?php if ($this->fehler): ?>
+				<div class="tl_tbox cf">
+					<?php foreach ($this->fehler as $strFehler): ?>
+						<p class="tl_error"><?= $this->m($strFehler) ?></p>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
+
+			<div class="tl_tbox cf">
+				<div class="widget w50">
+					<h3><label for="ctrl_faelligkeit">Fälligkeitstag</label></h3>
+					<input type="text" name="faelligkeit" id="ctrl_faelligkeit" class="tl_text" value="<?= $this->m($this->eingabe['faelligkeitText']) ?>">
+					<p class="tl_help tl_tip">Tag, an dem die Bank einzieht, als TT.MM.JJJJ. Die Datei muss spätestens einen Bankarbeitstag vorher bei der Bank sein.</p>
+				</div>
+				<div class="widget w50">
+					<h3><label for="ctrl_sequenz">Art der Lastschrift</label></h3>
+					<select name="sequenz" id="ctrl_sequenz" class="tl_select">
+						<option value="RCUR"<?= 'RCUR' === $this->eingabe['sequenz'] ? ' selected' : '' ?>>Folgelastschrift (RCUR)</option>
+						<option value="FRST"<?= 'FRST' === $this->eingabe['sequenz'] ? ' selected' : '' ?>>Erstlastschrift (FRST)</option>
+					</select>
+					<p class="tl_help tl_tip">Folgelastschrift passt fast immer: Seit 2016 darf auch die erste Lastschrift unter einem Mandat so laufen.</p>
+				</div>
+
+				<div class="widget clr">
+					<h3>Betrag</h3>
+					<div class="tl_radio_container">
+						<input type="radio" name="modus" id="modus_saldo" class="tl_radio" value="saldo"<?= 'saldo' === $this->eingabe['modus'] ? ' checked' : '' ?>> <label for="modus_saldo">Offener Saldo des Beitragskontos</label><br>
+						<input type="radio" name="modus" id="modus_fest" class="tl_radio" value="fest"<?= 'fest' === $this->eingabe['modus'] ? ' checked' : '' ?>> <label for="modus_fest">Fester Jahresbeitrag für alle Mitglieder mit laufender Mitgliedschaft</label>
+					</div>
+				</div>
+				<div class="widget w50">
+					<h3><label for="ctrl_stichtag">Stichtag des Saldos</label></h3>
+					<input type="text" name="stichtag" id="ctrl_stichtag" class="tl_text" value="<?= $this->m($this->eingabe['stichtag']) ?>">
+					<p class="tl_help tl_tip">Nur beim Saldo: Buchungen bis zu diesem Tag zählen. Wer nichts schuldet, wird nicht belastet.</p>
+				</div>
+				<div class="widget w50">
+					<h3><label for="ctrl_betragFest">Fester Beitrag in Euro</label></h3>
+					<input type="text" name="betragFest" id="ctrl_betragFest" class="tl_text" value="<?= $this->m($this->eingabe['betragText']) ?>">
+					<p class="tl_help tl_tip">Nur beim festen Beitrag, etwa 30,00.</p>
+				</div>
+
+				<div class="widget w50">
+					<h3><label for="ctrl_zweck">Verwendungszweck</label></h3>
+					<input type="text" name="zweck" id="ctrl_zweck" class="tl_text" maxlength="140" value="<?= $this->m($this->eingabe['zweck']) ?>">
+					<p class="tl_help tl_tip">Steht auf dem Kontoauszug des Mitglieds. Umlaute werden umschrieben.</p>
+				</div>
+				<div class="widget w50">
+					<h3><label for="ctrl_ersatzdatum">Ersatzdatum der Mandatsunterschrift</label></h3>
+					<input type="text" name="ersatzdatum" id="ctrl_ersatzdatum" class="tl_text" value="<?= $this->m($this->eingabe['ersatzdatumText']) ?>">
+					<p class="tl_help tl_tip">Für Mitglieder, bei denen kein Datum eingetragen ist. Leer lassen, um sie zu überspringen.</p>
+				</div>
+			</div>
+
+			<?php if ($this->ergebnis): ?>
+				<div class="tl_tbox cf">
+					<div class="widget clr">
+						<h3>Vorschau</h3>
+						<p><strong><?= count($this->ergebnis['posten']) ?> <?= 1 === count($this->ergebnis['posten']) ? 'Lastschrift' : 'Lastschriften' ?> über zusammen <?= $this->m(($this->betrag)($this->ergebnis['summe'])) ?></strong><?php if ($this->ergebnis['ohneBetrag'] > 0): ?> · <?= (int) $this->ergebnis['ohneBetrag'] ?> Mitglieder mit SEPA-Mandat haben nichts offen<?php endif; ?></p>
+
+						<?php if ($this->ergebnis['posten']): ?>
+							<table class="tl_listing">
+								<thead>
+									<tr>
+										<th class="tl_folder_tlist">BdF-Nr.</th>
+										<th class="tl_folder_tlist">Kontoinhaber</th>
+										<th class="tl_folder_tlist">IBAN</th>
+										<th class="tl_folder_tlist">Mandat</th>
+										<th class="tl_folder_tlist" style="text-align:right">Betrag</th>
+									</tr>
+								</thead>
+								<tbody>
+									<?php foreach ($this->ergebnis['posten'] as $arrPosten): ?>
+										<tr>
+											<td class="tl_file_list"><?= $this->m($arrPosten['bdfNummer']) ?></td>
+											<td class="tl_file_list"><?= $this->m($arrPosten['name']) ?></td>
+											<td class="tl_file_list"><?= $this->m($arrPosten['iban']) ?></td>
+											<td class="tl_file_list"><?= $this->m($arrPosten['mandat']) ?> vom <?= $this->m(date('d.m.Y', strtotime($arrPosten['mandatsdatum']))) ?></td>
+											<td class="tl_file_list" style="text-align:right;white-space:nowrap"><?= $this->m(($this->betrag)($arrPosten['betrag'])) ?></td>
+										</tr>
+									<?php endforeach; ?>
+								</tbody>
+							</table>
+						<?php endif; ?>
+					</div>
+
+					<?php if ($this->ergebnis['uebersprungen']): ?>
+						<div class="widget clr">
+							<h3>Übersprungen (<?= count($this->ergebnis['uebersprungen']) ?>)</h3>
+							<p class="tl_help tl_tip">Diese Mitglieder haben ein SEPA-Mandat, kommen aber nicht in die Datei. Nach der Berichtigung am Spieler die Vorschau wiederholen.</p>
+							<ul>
+								<?php foreach ($this->ergebnis['uebersprungen'] as $arrEiner): ?>
+									<li><?= $this->m($arrEiner['name']) ?><?= '' !== $arrEiner['bdfNummer'] ? ' ('.$this->m($arrEiner['bdfNummer']).')' : '' ?>: <?= $this->m($arrEiner['grund']) ?></li>
+								<?php endforeach; ?>
+							</ul>
+						</div>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
+
+		<?php endif; ?>
+	</div>
+
+	<?php if (!$this->fehlerAuftraggeber): ?>
+		<div class="tl_formbody_submit">
+			<div class="tl_submit_container">
+				<button type="submit" name="vorschau" value="1" class="tl_submit">Vorschau</button>
+				<?php if ($this->ergebnis && $this->ergebnis['posten']): ?>
+					<button type="submit" name="datei" value="1" class="tl_submit">Datei herunterladen (pain.008)</button>
+				<?php endif; ?>
+			</div>
+		</div>
+	<?php endif; ?>
+</form>
