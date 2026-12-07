@@ -1,5 +1,9 @@
 # Fernschach-Verwaltung Changelog
 
+## Version 2.15.2 (2026-12-07)
+
+* Fix: **Die Vorschau der SEPA-Lastschrift brach mit einem Fehler ab** (ArgumentCountError in Sepa/Seite.php). Die Vorlage las die Betragsformatierung als Eigenschaft, und Contao ruft eine hinterlegte Funktion dabei ohne Argument auf. Ein neuer Test rendert die Vorschau so, wie Contao es tut
+
 ## Version 2.15.1 (2026-12-02)
 
 * Fix: **Das Update von 1.9.x blieb stillschweigend bei 1.9.6 stehen**, sobald eine andere Erweiterung das Helper-Bundle 3.x mitgebracht hatte. Verlangt wurde `^2.0`; Composer fand keine Lösung und behielt die alte Fassung, ohne einen Fehler zu melden. Jetzt ist `^2.0 || ^3.0` erlaubt. Die Fernschach-Verwaltung benutzt nur die Klasse `Helper` (`getDate`, `putDate`, `sortArrayByFields`), die in 3.0.0 unverändert ist; entfallen sind dort nur die DeWIS-Insert-Tags, die hier nicht vorkommen

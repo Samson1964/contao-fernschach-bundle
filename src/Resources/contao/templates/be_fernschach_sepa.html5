@@ -100,7 +100,7 @@
 				<div class="tl_tbox cf">
 					<div class="widget clr">
 						<h3>Vorschau</h3>
-						<p><strong><?= count($this->ergebnis['posten']) ?> <?= 1 === count($this->ergebnis['posten']) ? 'Lastschrift' : 'Lastschriften' ?> über zusammen <?= $this->m(($this->betrag)($this->ergebnis['summe'])) ?></strong><?php if ($this->ergebnis['ohneBetrag'] > 0): ?> · <?= (int) $this->ergebnis['ohneBetrag'] ?> Mitglieder mit SEPA-Mandat haben nichts offen<?php endif; ?></p>
+						<p><strong><?= count($this->ergebnis['posten']) ?> <?= 1 === count($this->ergebnis['posten']) ? 'Lastschrift' : 'Lastschriften' ?> über zusammen <?= $this->m($this->betrag($this->ergebnis['summe'])) ?></strong><?php if ($this->ergebnis['ohneBetrag'] > 0): ?> · <?= (int) $this->ergebnis['ohneBetrag'] ?> Mitglieder mit SEPA-Mandat haben nichts offen<?php endif; ?></p>
 
 						<?php if ($this->ergebnis['posten']): ?>
 							<table class="tl_listing">
@@ -120,7 +120,7 @@
 											<td class="tl_file_list"><?= $this->m($arrPosten['name']) ?></td>
 											<td class="tl_file_list"><?= $this->m($arrPosten['iban']) ?></td>
 											<td class="tl_file_list"><?= $this->m($arrPosten['mandat']) ?> vom <?= $this->m(date('d.m.Y', strtotime($arrPosten['mandatsdatum']))) ?></td>
-											<td class="tl_file_list" style="text-align:right;white-space:nowrap"><?= $this->m(($this->betrag)($arrPosten['betrag'])) ?></td>
+											<td class="tl_file_list" style="text-align:right;white-space:nowrap"><?= $this->m($this->betrag($arrPosten['betrag'])) ?></td>
 										</tr>
 									<?php endforeach; ?>
 								</tbody>
