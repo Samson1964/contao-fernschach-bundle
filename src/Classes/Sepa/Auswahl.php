@@ -15,17 +15,21 @@ use Contao\Database;
 use Schachbulle\ContaoFernschachBundle\Classes\Helper;
 
 /**
- * Wählt die Mitglieder aus, deren Beitrag per Lastschrift eingezogen wird.
+ * Wählt die Mitglieder aus, deren Beitrag oder Nenngeld per Lastschrift
+ * eingezogen wird.
  *
- * In Frage kommt jeder Spieler mit dem Häkchen „SEPA-Mandat Beitrag“, der
- * weder archiviert noch verstorben ist. Wie viel eingezogen wird, entscheidet
- * der Schatzmeister beim Erstellen:
+ * In Frage kommt jeder Spieler mit dem Häkchen „SEPA-Mandat Beitrag“ bzw.
+ * „SEPA-Mandat Nenngeld“, der weder archiviert noch verstorben ist. Beide
+ * Mandate sind getrennt: eigenes Häkchen, eigenes Datum der Unterschrift,
+ * eigenes Konto, eigene Mandatsreferenz (beim Nenngeld mit „-NG“). Wie viel
+ * eingezogen wird, entscheidet der Schatzmeister beim Erstellen:
  *
  * - **Saldo des Beitragskontos** (Vorgabe): Eingezogen wird, was das
  *   Beitragskonto zum Stichtag als offen ausweist. Wer nichts schuldet, wird
  *   nicht belastet.
  * - **Fester Betrag:** Jedes Mitglied mit laufender Mitgliedschaft wird mit
- *   demselben Betrag belastet, gleich, was sein Beitragskonto sagt.
+ *   demselben Betrag belastet, gleich, was sein Beitragskonto sagt. Nur beim
+ *   Beitrag: Nenngeld fällt je Turnier an, einen festen Betrag gibt es nicht.
  *
  * Wer nicht eingezogen werden kann, steht mit dem Grund auf der Liste der
  * übersprungenen Mitglieder: ohne BdF-Nummer keine Mandatsreferenz, ohne
@@ -45,26 +49,41 @@ final class Auswahl
 	public const FEST = 'fest';
 
 	/**
-	 * Liest die Mitglieder mit SEPA-Mandat für den Beitrag aus der Datenbank.
+	 * Eingezogen wird der Beitrag (Beitragskonto, Mandat „Beitrag“).
+	 */
+	public const BEITRAG = 'beitrag';
+
+	/**
+	 * Eingezogen wird das Nenngeld (Nenngeldkonto, Mandat „Nenngeld“).
+	 */
+	public const NENNGELD = 'nenngeld';
+
+	/**
+	 * Liest die Mitglieder mit SEPA-Mandat für Beitrag oder Nenngeld aus der
+	 * Datenbank.
 	 *
-	 * Der Saldo des Beitragskontos wird zum Stichtag gerechnet — dieselbe
+	 * Der Saldo des jeweiligen Kontos wird zum Stichtag gerechnet — dieselbe
 	 * Rechnung wie in der Buchungsübersicht und im Spielerexport, ohne die
 	 * Filter, die im Backend gerade gesetzt sind.
 	 *
 	 * @param string $strStichtag Stichtag des Saldos als TT.MM.JJJJ
 	 * @param int    $intTag      Tag, an dem die Mitgliedschaft laufen muss, als JJJJMMTT (der Fälligkeitstag)
+	 * @param string $strKonto    BEITRAG oder NENNGELD; alles andere gilt als BEITRAG
 	 *
 	 * @return array<int, array<string, mixed>> Je Mitglied die Angaben, die posten() erwartet
 	 */
-	public static function lies(string $strStichtag, int $intTag): array
+	public static function lies(string $strStichtag, int $intTag, string $strKonto = self::BEITRAG): array
 	{
-		$arrZeilen = Database::getInstance()->execute("SELECT id, memberId, vorname, nachname, inhaber, iban, bic, sepaBeitragDatum, memberships, death FROM tl_fernschach_spieler WHERE sepaBeitrag = '1' AND archived = '' ORDER BY nachname, vorname, id")->fetchAllAssoc();
+		// Spaltennamen stehen fest, nichts aus der Eingabe gelangt ins SQL
+		$strKonto = self::NENNGELD === $strKonto ? self::NENNGELD : self::BEITRAG;
+		$strMandat = self::NENNGELD === $strKonto ? 'sepaNenngeld' : 'sepaBeitrag';
+		$arrZeilen = Database::getInstance()->execute("SELECT id, memberId, vorname, nachname, inhaber, iban, bic, ".$strMandat."Datum AS mandatsdatum, memberships, death FROM tl_fernschach_spieler WHERE ".$strMandat." = '1' AND archived = '' ORDER BY nachname, vorname, id")->fetchAllAssoc();
 		$arrSpieler = array();
 
 		foreach ($arrZeilen as $arrZeile)
 		{
 			// Ohne Sitzung: Die Filter der Buchungsansicht gelten hier nicht
-			$arrSalden = Helper::getSaldo($arrZeile['id'], 'beitrag', $strStichtag, false);
+			$arrSalden = Helper::getSaldo($arrZeile['id'], $strKonto, $strStichtag, false);
 			$varSaldo = $arrSalden ? end($arrSalden) : 0;
 			$intBeginn = (int) Helper::Mitgliedschaft($arrZeile['memberships'], 1);
 			$intEnde = (int) Helper::Mitgliedschaft($arrZeile['memberships'], 2);
@@ -78,7 +97,7 @@ final class Auswahl
 				'iban'         => (string) $arrZeile['iban'],
 				'bic'          => (string) $arrZeile['bic'],
 				// Contao speichert das Datum (rgxp date) als Zeitstempel
-				'mandatsdatum' => $arrZeile['sepaBeitragDatum'] ? (int) date('Ymd', (int) $arrZeile['sepaBeitragDatum']) : 0,
+				'mandatsdatum' => $arrZeile['mandatsdatum'] ? (int) date('Ymd', (int) $arrZeile['mandatsdatum']) : 0,
 				'verstorben'   => '1' === (string) $arrZeile['death'],
 				'mitglied'     => $intBeginn > 0 && $intBeginn <= $intTag && (0 === $intEnde || $intEnde >= $intTag),
 				'saldoCent'    => (int) round((float) $varSaldo * 100),
@@ -94,12 +113,13 @@ final class Auswahl
 	 * @param array<int, array{memberId: string, vorname: string, nachname: string, inhaber: string, iban: string, bic: string, mandatsdatum: int, verstorben: bool, mitglied: bool, saldoCent: int}> $arrSpieler
 	 *        Die Mitglieder mit SEPA-Mandat (@see lies()); das Mandatsdatum
 	 *        als JJJJMMTT, 0 wenn keines eingetragen ist; der Saldo in Cent,
-	 *        negativ heißt: Das Mitglied schuldet Beitrag
-	 * @param array{modus: string, betragFest: int, ersatzdatum: int, faelligkeit: int, zweck: string} $arrVorgaben
+	 *        negativ heißt: Das Mitglied schuldet Beitrag bzw. Nenngeld
+	 * @param array{modus: string, betragFest: int, ersatzdatum: int, faelligkeit: int, zweck: string, konto?: string} $arrVorgaben
 	 *        Wie eingezogen wird: Modus SALDO oder FEST, der feste Betrag in
 	 *        Cent, ein Ersatzdatum der Mandatsunterschrift für Mitglieder
-	 *        ohne eingetragenes (0 = keins), der Fälligkeitstag als JJJJMMTT
-	 *        und der Verwendungszweck
+	 *        ohne eingetragenes (0 = keins), der Fälligkeitstag als JJJJMMTT,
+	 *        der Verwendungszweck und das Konto (BEITRAG, Vorgabe, oder
+	 *        NENNGELD; bestimmt die Mandatsreferenz)
 	 *
 	 * @return array{posten: array<int, array{name: string, iban: string, bic: string, betrag: int, mandat: string, mandatsdatum: string, endToEnd: string, zweck: string, bdfNummer: string}>, uebersprungen: array<int, array{name: string, bdfNummer: string, grund: string}>, ohneBetrag: int, summe: int}
 	 *         Die Posten für die Datei, die übersprungenen Mitglieder mit
@@ -113,6 +133,7 @@ final class Auswahl
 		$intOhneBetrag = 0;
 		$intSumme = 0;
 		$strZweck = Zeichen::text($arrVorgaben['zweck'], 140);
+		$strZusatz = self::NENNGELD === ($arrVorgaben['konto'] ?? self::BEITRAG) ? 'NG' : '';
 
 		foreach ($arrSpieler as $arrEiner)
 		{
@@ -155,7 +176,7 @@ final class Auswahl
 				$intBetrag = -$arrEiner['saldoCent'];
 			}
 
-			$strMandat = Zeichen::mandatsreferenz($strBdfNummer);
+			$strMandat = Zeichen::mandatsreferenz($strBdfNummer, $strZusatz);
 
 			if ('' === $strMandat)
 			{

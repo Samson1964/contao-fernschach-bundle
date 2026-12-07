@@ -136,6 +136,7 @@ $GLOBALS['TL_LANG']['tl_fernschach_spieler']['sepaBeitragbox'] = array('Vorschau
 
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['sepaNenngeld_legend'] = 'SEPA-Mandat Nenngelder';
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['sepaNenngeld'] = array('SEPA-Mandat Nenngeld', 'Das SEPA-Mandat für den Nenngeldeinzug liegt vor.');
+$GLOBALS['TL_LANG']['tl_fernschach_spieler']['sepaNenngeldDatum'] = array('Datum der Unterschrift', 'Tag, an dem das Mitglied das SEPA-Mandat für das Nenngeld unterschrieben hat. Ohne Datum bleibt das Mitglied beim Lastschrift-Export Nenngeld außen vor, sofern dort kein Ersatzdatum eingetragen wird.');
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['sepaNenngeldDatei'] = array('Datei', 'Datei auswählen');
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['sepaNenngeldbox'] = array('Vorschau', 'Vorschau und Link zur Datei');
 
@@ -184,7 +185,7 @@ $GLOBALS['TL_LANG']['tl_fernschach_spieler']['nenngeldkonto'] = array('Nenngeldk
 
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['importSpieler'] = array('Import Spieler', 'Neue Spieler importieren bzw. alte Spieler ergänzen');
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['exportXLS'] = array('Export Spieler', 'Excel-Export der ausgewählten Spieler');
-$GLOBALS['TL_LANG']['tl_fernschach_spieler']['exportSEPA'] = array('SEPA-Lastschrift', 'Sammellastschrift Beitrag als SEPA-XML (pain.008) für StarMoney erzeugen');
+$GLOBALS['TL_LANG']['tl_fernschach_spieler']['exportSEPA'] = array('SEPA-Lastschrift', 'Sammellastschrift Beitrag oder Nenngeld als SEPA-XML (pain.008) für StarMoney erzeugen');
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['setNewsletter'] = array('Serienmail', 'Aktuelle Spielerliste in Serienmail-Newsletter-Archiv exportieren.');
 // Der zweite Wert ist nicht nur der Tooltip der Schaltfläche: Contao hängt
 // ihn auch an die Überschrift der Seite an. Deshalb kurz halten; die

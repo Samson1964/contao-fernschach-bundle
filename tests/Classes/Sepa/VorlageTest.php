@@ -51,7 +51,7 @@ class VorlageTest extends TestCase
 			'formular'           => 'fernschach_sepa',
 			'auftraggeber'       => array('name' => 'Testverein', 'iban' => 'DE02120300000000202051', 'bic' => '', 'glaeubigerId' => 'DE98ZZZ09999999999'),
 			'fehlerAuftraggeber' => array(),
-			'eingabe'            => array('modus' => 'saldo', 'betragText' => '', 'ersatzdatumText' => '', 'faelligkeitText' => '15.01.2027', 'sequenz' => 'RCUR', 'stichtag' => '', 'zweck' => 'Beitrag 2027'),
+			'eingabe'            => array('konto' => 'nenngeld', 'modus' => 'saldo', 'betragText' => '', 'ersatzdatumText' => '', 'faelligkeitText' => '15.01.2027', 'sequenz' => 'RCUR', 'stichtag' => '', 'zweck' => 'Beitrag 2027'),
 			'fehler'             => array(),
 			'ergebnis'           => array
 			(
@@ -66,6 +66,9 @@ class VorlageTest extends TestCase
 
 		$this->assertStringContainsString('42,50 €', $strHtml);
 		$this->assertStringContainsString('BDF-99999', $strHtml);
+		// Die Auswahl Beitrag/Nenngeld steht auf dem gewählten Konto
+		$this->assertMatchesRegularExpression('/value="nenngeld" checked/', $strHtml);
+		$this->assertDoesNotMatchRegularExpression('/value="beitrag" checked/', $strHtml);
 	}
 }
 

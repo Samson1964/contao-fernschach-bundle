@@ -107,5 +107,8 @@ class ZeichenTest extends TestCase
 		$this->assertSame('BDF-00815', Zeichen::mandatsreferenz(' 00815 '));
 		$this->assertSame('', Zeichen::mandatsreferenz(''));
 		$this->assertSame('', Zeichen::mandatsreferenz('G-123'));
+		// Nenngeld: eigenes Mandat, eigene Referenz
+		$this->assertSame('BDF-12345-NG', Zeichen::mandatsreferenz('12345', 'NG'));
+		$this->assertSame('', Zeichen::mandatsreferenz('', 'NG'));
 	}
 }

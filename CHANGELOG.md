@@ -1,5 +1,11 @@
 # Fernschach-Verwaltung Changelog
 
+## Version 2.16.0 (2026-12-07)
+
+* Add: **SEPA-Lastschrift Nenngeld.** Auf der Seite *SEPA-Lastschrift* lässt sich jetzt wählen, ob der Beitrag oder offene Nenngelder eingezogen werden. Beim Nenngeld kommen alle Mitglieder mit SEPA-Mandat Nenngeld in Frage, eingezogen wird der offene Saldo des Nenngeldkontos zum Stichtag. Das Nenngeld-Mandat ist ein eigenes Mandat und trägt die Mandatsreferenz `BDF-` + BdF-Nummer + `-NG`. Beitrag und Nenngeld kommen in getrennte Dateien
+* Add: Spielerfeld *Datum der Unterschrift* unter *SEPA-Mandat Nenngeld*
+* Change: Der Dateiname der Lastschriftdatei nennt die Art (`…_Beitrag_…` bzw. `…_Nenngeld_…`), das Systemprotokoll ebenso
+
 ## Version 2.15.2 (2026-12-07)
 
 * Fix: **Die Vorschau der SEPA-Lastschrift brach mit einem Fehler ab** (ArgumentCountError in Sepa/Seite.php). Die Vorlage las die Betragsformatierung als Eigenschaft, und Contao ruft eine hinterlegte Funktion dabei ohne Argument auf. Ein neuer Test rendert die Vorschau so, wie Contao es tut

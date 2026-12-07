@@ -25,15 +25,18 @@ use Schachbulle\ContaoFernschachBundle\Classes\Scope;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Backend-Seite „SEPA-Lastschrift Beitrag“ im Modul Spieler (key=exportSEPA).
+ * Backend-Seite „SEPA-Lastschrift“ im Modul Spieler (key=exportSEPA).
+ *
+ * Eingezogen wird wahlweise der Beitrag oder das Nenngeld, jeweils über das
+ * eigene Mandat und das eigene Konto des Mitglieds (@see Auswahl).
  *
  * Der Schatzmeister gibt Fälligkeitstag, Betrag und Verwendungszweck an und
  * sieht zuerst eine Vorschau: wie viele Lastschriften, welche Summe, wer
  * übersprungen wird und warum. Erst dann lädt er die Datei herunter und liest
  * sie in StarMoney Business ein (Sammellastschrift → Import → SEPA-XML).
  *
- * Geschrieben wird dabei nichts: Die Seite bucht nicht auf den
- * Beitragskonten. Den Zahlungseingang trägt der Schatzmeister wie bisher ein,
+ * Geschrieben wird dabei nichts: Die Seite bucht nicht auf den Beitrags-
+ * oder Nenngeldkonten. Den Zahlungseingang trägt der Schatzmeister wie bisher ein,
  * wenn die Bank die Lastschriften eingezogen hat.
  */
 class Seite extends Backend
@@ -91,8 +94,9 @@ class Seite extends Backend
 
 			if (!$arrFehler)
 			{
-				$arrErgebnis = Auswahl::posten(Auswahl::lies($arrEingabe['stichtag'], $arrEingabe['faelligkeit']), array
+				$arrErgebnis = Auswahl::posten(Auswahl::lies($arrEingabe['stichtag'], $arrEingabe['faelligkeit'], $arrEingabe['konto']), array
 				(
+					'konto'       => $arrEingabe['konto'],
 					'modus'       => $arrEingabe['modus'],
 					'betragFest'  => $arrEingabe['betragFest'],
 					'ersatzdatum' => $arrEingabe['ersatzdatum'],
@@ -172,16 +176,30 @@ class Seite extends Backend
 	 * Basislastschrift muss spätestens einen Bankarbeitstag vor Fälligkeit
 	 * bei der Bank sein, und StarMoney und die Freigabe brauchen ihre Zeit.
 	 *
-	 * @return array{faelligkeitText: string, faelligkeit: int, sequenz: string, modus: string, stichtag: string, betragText: string, betragFest: int, zweck: string, ersatzdatumText: string, ersatzdatum: int}
+	 * Der Verwendungszweck hat je Konto eine eigene Vorgabe. Wechselt der
+	 * Schatzmeister zwischen Beitrag und Nenngeld und hat den Zweck nicht
+	 * selbst geändert, wechselt die Vorgabe mit — sonst stünde auf dem
+	 * Kontoauszug „Mitgliedsbeitrag“ über einem Nenngeld.
+	 *
+	 * @return array{konto: string, faelligkeitText: string, faelligkeit: int, sequenz: string, modus: string, stichtag: string, betragText: string, betragFest: int, zweck: string, ersatzdatumText: string, ersatzdatum: int}
 	 */
 	private static function eingabe(): array
 	{
 		$blnGesendet = self::FORMULAR === Input::post('FORM_SUBMIT');
 		$strFaelligkeit = $blnGesendet ? trim((string) Input::post('faelligkeit')) : date('d.m.Y', strtotime('+7 days'));
 		$intFaelligkeit = self::tag($strFaelligkeit);
+		$strKonto = Auswahl::NENNGELD === Input::post('konto') ? Auswahl::NENNGELD : Auswahl::BEITRAG;
+		$strAnderes = Auswahl::NENNGELD === $strKonto ? Auswahl::BEITRAG : Auswahl::NENNGELD;
+		$strZweck = $blnGesendet ? trim(StringUtil::decodeEntities((string) Input::post('zweck'))) : '';
+
+		if (!$blnGesendet || $strZweck === self::zweckVorgabe($strAnderes, $intFaelligkeit))
+		{
+			$strZweck = self::zweckVorgabe($strKonto, $intFaelligkeit);
+		}
 
 		return array
 		(
+			'konto'           => $strKonto,
 			'faelligkeitText' => $strFaelligkeit,
 			'faelligkeit'     => $intFaelligkeit,
 			'sequenz'         => Lastschriftdatei::ERST === Input::post('sequenz') ? Lastschriftdatei::ERST : Lastschriftdatei::FOLGE,
@@ -189,10 +207,30 @@ class Seite extends Backend
 			'stichtag'        => $blnGesendet ? trim((string) Input::post('stichtag')) : date('d.m.Y'),
 			'betragText'      => trim((string) Input::post('betragFest')),
 			'betragFest'      => Auswahl::centAusEingabe((string) Input::post('betragFest')),
-			'zweck'           => $blnGesendet ? trim(StringUtil::decodeEntities((string) Input::post('zweck'))) : 'Mitgliedsbeitrag BdF '.($intFaelligkeit > 0 ? intdiv($intFaelligkeit, 10000) : date('Y')),
+			'zweck'           => $strZweck,
 			'ersatzdatumText' => trim((string) Input::post('ersatzdatum')),
 			'ersatzdatum'     => self::tag(trim((string) Input::post('ersatzdatum'))),
 		);
+	}
+
+	/**
+	 * Liefert den vorgeschlagenen Verwendungszweck.
+	 *
+	 * @param string $strKonto       Auswahl::BEITRAG oder Auswahl::NENNGELD
+	 * @param int    $intFaelligkeit Fälligkeitstag als JJJJMMTT; 0, wenn keiner gültig ist
+	 *
+	 * @return string Beim Beitrag „Mitgliedsbeitrag BdF“ und das Jahr der
+	 *                Fälligkeit (ohne gültigen Tag das laufende Jahr), beim
+	 *                Nenngeld „Nenngeld BdF“
+	 */
+	public static function zweckVorgabe(string $strKonto, int $intFaelligkeit): string
+	{
+		if (Auswahl::NENNGELD === $strKonto)
+		{
+			return 'Nenngeld BdF';
+		}
+
+		return 'Mitgliedsbeitrag BdF '.($intFaelligkeit > 0 ? intdiv($intFaelligkeit, 10000) : date('Y'));
 	}
 
 	/**
@@ -220,7 +258,11 @@ class Seite extends Backend
 			$arrFehler[] = 'Der Stichtag des Saldos ist kein Datum. Erwartet wird TT.MM.JJJJ.';
 		}
 
-		if (Auswahl::FEST === $arrEingabe['modus'] && $arrEingabe['betragFest'] <= 0)
+		if (Auswahl::FEST === $arrEingabe['modus'] && Auswahl::NENNGELD === $arrEingabe['konto'])
+		{
+			$arrFehler[] = 'Einen festen Betrag gibt es nur beim Beitrag. Beim Nenngeld wird der offene Saldo des Nenngeldkontos eingezogen.';
+		}
+		elseif (Auswahl::FEST === $arrEingabe['modus'] && $arrEingabe['betragFest'] <= 0)
 		{
 			$arrFehler[] = 'Für den festen Beitrag fehlt ein Betrag, etwa „30,00“.';
 		}
@@ -252,6 +294,7 @@ class Seite extends Backend
 	private static function sende(array $arrAuftraggeber, array $arrEingabe, array $arrPosten): void
 	{
 		$intJetzt = time();
+		$blnNenngeld = Auswahl::NENNGELD === $arrEingabe['konto'];
 		$strXml = Lastschriftdatei::erzeuge(
 			array
 			(
@@ -261,7 +304,7 @@ class Seite extends Backend
 				'glaeubigerId' => $arrAuftraggeber['glaeubigerId'],
 				'faelligkeit'  => Auswahl::isoDatum($arrEingabe['faelligkeit']),
 				'sequenz'      => $arrEingabe['sequenz'],
-				'nachrichtId'  => 'BDF-SEPA-'.date('YmdHis', $intJetzt),
+				'nachrichtId'  => 'BDF-SEPA-'.($blnNenngeld ? 'NG-' : '').date('YmdHis', $intJetzt),
 				'erstellt'     => $intJetzt,
 			),
 			$arrPosten
@@ -269,9 +312,9 @@ class Seite extends Backend
 
 		$objAntwort = new Response($strXml);
 		$objAntwort->headers->set('Content-Type', 'application/xml; charset=UTF-8');
-		$objAntwort->headers->set('Content-Disposition', 'attachment; filename="SEPA-Lastschrift_BdF_'.date('Ymd-Hi', $intJetzt).'.xml"');
+		$objAntwort->headers->set('Content-Disposition', 'attachment; filename="SEPA-Lastschrift_BdF_'.($blnNenngeld ? 'Nenngeld' : 'Beitrag').'_'.date('Ymd-Hi', $intJetzt).'.xml"');
 
-		Scope::log('Fernschach-Verwaltung: SEPA-Lastschriftdatei mit '.\count($arrPosten).' Posten erzeugt', __METHOD__);
+		Scope::log('Fernschach-Verwaltung: SEPA-Lastschriftdatei '.($blnNenngeld ? 'Nenngeld' : 'Beitrag').' mit '.\count($arrPosten).' Posten erzeugt', __METHOD__);
 
 		throw new ResponseException($objAntwort);
 	}

@@ -138,15 +138,26 @@ final class Zeichen
 	 * „BDF-12345“. Führende Nullen der Nummer bleiben stehen; die Referenz
 	 * muss Zeichen für Zeichen der sein, die dem Mitglied mitgeteilt wurde.
 	 *
+	 * Das Nenngeld läuft über ein eigenes Mandat. Zwei Mandate desselben
+	 * Mitglieds dürfen beim selben Gläubiger nicht dieselbe Referenz tragen,
+	 * deshalb hängt dort „-NG“ an, etwa „BDF-12345-NG“ (festgelegt am
+	 * 07.12.2026).
+	 *
 	 * @param string $strBdfNummer Die BdF-Nummer aus tl_fernschach_spieler.memberId
+	 * @param string $strZusatz    Anhang nach einem Bindestrich, etwa „NG“; leer für den Beitrag
 	 *
 	 * @return string Die Mandatsreferenz; leer, wenn die Nummer fehlt oder nicht nur aus Ziffern besteht
 	 */
-	public static function mandatsreferenz(string $strBdfNummer): string
+	public static function mandatsreferenz(string $strBdfNummer, string $strZusatz = ''): string
 	{
 		$strBdfNummer = trim($strBdfNummer);
 
-		return '' !== $strBdfNummer && ctype_digit($strBdfNummer) ? 'BDF-'.$strBdfNummer : '';
+		if ('' === $strBdfNummer || !ctype_digit($strBdfNummer))
+		{
+			return '';
+		}
+
+		return 'BDF-'.$strBdfNummer.('' !== $strZusatz ? '-'.$strZusatz : '');
 	}
 
 	/**

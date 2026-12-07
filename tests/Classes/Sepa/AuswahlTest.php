@@ -170,6 +170,30 @@ class AuswahlTest extends TestCase
 	}
 
 	/**
+	 * Beim Nenngeld trägt die Mandatsreferenz „-NG“, auch in der
+	 * Ende-zu-Ende-Kennung; eingezogen wird der offene Saldo.
+	 *
+	 * @return void
+	 */
+	public function testNenngeldMitEigenerMandatsreferenz(): void
+	{
+		$arrErgebnis = Auswahl::posten(array
+		(
+			$this->mitglied(array('saldoCent' => -1500)),
+			$this->mitglied(array('memberId' => '222', 'saldoCent' => 0)),
+		), $this->vorgaben(array('konto' => Auswahl::NENNGELD, 'zweck' => 'Nenngeld BdF')));
+
+		$this->assertCount(1, $arrErgebnis['posten']);
+		$this->assertSame('BDF-12345-NG', $arrErgebnis['posten'][0]['mandat']);
+		$this->assertSame('BDF-12345-NG-20270115', $arrErgebnis['posten'][0]['endToEnd']);
+		$this->assertSame(1500, $arrErgebnis['posten'][0]['betrag']);
+		$this->assertSame(1, $arrErgebnis['ohneBetrag']);
+
+		// Ohne Angabe des Kontos bleibt es beim Beitrag
+		$this->assertSame('BDF-12345', Auswahl::posten(array($this->mitglied()), $this->vorgaben())['posten'][0]['mandat']);
+	}
+
+	/**
 	 * Eingetippte Beträge in deutscher und technischer Schreibweise.
 	 *
 	 * @return void

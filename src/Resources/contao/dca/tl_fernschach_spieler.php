@@ -245,7 +245,7 @@ $GLOBALS['TL_DCA']['tl_fernschach_spieler'] = array
 		'honor_70'                    => 'honor_70_date',
 		'honor_president'             => 'honor_president_date',
 		'honor_member'                => 'honor_member_date',
-		'sepaNenngeld'                => 'sepaNenngeldDatei,sepaNenngeldbox',
+		'sepaNenngeld'                => 'sepaNenngeldDatum,sepaNenngeldDatei,sepaNenngeldbox',
 		'sepaBeitrag'                 => 'sepaBeitragDatum,sepaBeitragDatei,sepaBeitragbox',
 		'isDeletion'                  => 'streichung',
 		'membercheck'                 => 'membercheck_date,membercheck_info',
@@ -1668,6 +1668,20 @@ $GLOBALS['TL_DCA']['tl_fernschach_spieler'] = array
 				'boolean'             => true
 			),
 			'sql'                     => "char(1) NOT NULL default ''"
+		),
+		// Tag der Unterschrift unter das Nenngeld-Mandat; gehört in jede Lastschrift (DtOfSgntr)
+		'sepaNenngeldDatum' => array
+		(
+			'label'                   => &$GLOBALS['TL_LANG']['tl_fernschach_spieler']['sepaNenngeldDatum'],
+			'exclude'                 => true,
+			'inputType'               => 'text',
+			'eval'                    => array
+			(
+				'rgxp'                => 'date',
+				'datepicker'          => true,
+				'tl_class'            => 'w50 wizard clr'
+			),
+			'sql'                     => "varchar(10) NOT NULL default ''"
 		),
 		'sepaNenngeldDatei' => array
 		(

@@ -1,7 +1,8 @@
-# SEPA-Lastschrift Beitrag
+# SEPA-Lastschrift Beitrag und Nenngeld
 
 Seit Version 2.15.0 erzeugt die Fernschach-Verwaltung aus den Mitgliedern mit
-SEPA-Mandat eine **Sammellastschrift im Format pain.008.001.08** (SEPA-XML).
+SEPA-Mandat eine **Sammellastschrift im Format pain.008.001.08** (SEPA-XML),
+seit 2.16.0 wahlweise für den **Beitrag** oder für offene **Nenngelder**.
 Diese Datei liest der Schatzmeister in **StarMoney Business** ein und gibt sie
 dort wie gewohnt an die Bank frei.
 
@@ -10,10 +11,10 @@ im alten Format 008.001.02 werden abgelehnt.
 
 ## Was die Funktion tut — und was nicht
 
-* Sie **liest** Mitglieder, Bankverbindung und Beitragskonto und schreibt eine
-  Datei. In der Datenbank ändert sie nichts.
+* Sie **liest** Mitglieder, Bankverbindung und Beitrags- bzw. Nenngeldkonto
+  und schreibt eine Datei. In der Datenbank ändert sie nichts.
 * Sie **bucht nicht**. Den Zahlungseingang trägt der Schatzmeister wie bisher
-  auf den Beitragskonten ein, wenn die Bank die Lastschriften eingezogen hat.
+  auf den Beitrags- bzw. Nenngeldkonten ein, wenn die Bank die Lastschriften eingezogen hat.
 * Sie **sendet nichts an die Bank**. Das bleibt StarMoney vorbehalten.
 
 ## Einmalig einrichten
@@ -52,9 +53,16 @@ Am Spieler, Legende **SEPA-Mandat Beiträge**:
 * **Bankverbindung** (Legende *Bankverbindung*): Kontoinhaber, IBAN, BIC.
   Ist kein Kontoinhaber eingetragen, wird der Name des Mitglieds verwendet.
 
+Für das Nenngeld gilt dasselbe unter der Legende **SEPA-Mandat Nenngelder**:
+Häkchen *SEPA-Mandat Nenngeld* und ein eigenes **Datum der Unterschrift**
+(neu in 2.16.0). Die Bankverbindung ist für beide Mandate dieselbe.
+
 Die **Mandatsreferenz** wird aus der BdF-Nummer gebildet: `BDF-` und die
-Nummer, etwa `BDF-12345`. Sie muss dem Mitglied so mitgeteilt worden sein.
-Mitglieder ohne BdF-Nummer können nicht eingezogen werden.
+Nummer, etwa `BDF-12345`. Das Nenngeld-Mandat ist ein eigenes Mandat und trägt
+deshalb den Zusatz `-NG`, etwa `BDF-12345-NG` — zwei Mandate desselben
+Mitglieds dürfen nicht dieselbe Referenz haben. Die Referenzen müssen dem
+Mitglied so mitgeteilt worden sein. Mitglieder ohne BdF-Nummer können nicht
+eingezogen werden.
 
 ## Lastschrift erstellen
 
@@ -62,28 +70,31 @@ Modul **Spieler** → Schaltfläche **SEPA-Lastschrift**.
 
 | Feld | Bedeutung |
 | --- | --- |
+| Was wird eingezogen? | **Beitrag** (Vorgabe) oder **Nenngeld**. Bestimmt Mandat, Konto und Mandatsreferenz |
 | Fälligkeitstag | Tag, an dem die Bank einzieht. Vorgabe: heute in sieben Tagen. Die Datei muss spätestens einen Bankarbeitstag vorher bei der Bank sein |
 | Art der Lastschrift | **Folgelastschrift (RCUR)** passt fast immer; seit 2016 darf auch die erste Lastschrift unter einem Mandat so laufen. Erstlastschrift (FRST) nur, wenn die Bank es verlangt |
-| Betrag | **Offener Saldo des Beitragskontos** (Vorgabe) oder **Fester Jahresbeitrag** |
+| Betrag | **Offener Saldo** des Beitrags- bzw. Nenngeldkontos (Vorgabe) oder **Fester Jahresbeitrag** (nur beim Beitrag) |
 | Stichtag des Saldos | Nur beim Saldo: Buchungen bis zu diesem Tag zählen |
 | Fester Beitrag in Euro | Nur beim festen Beitrag, etwa `30,00` |
-| Verwendungszweck | Steht auf dem Kontoauszug des Mitglieds. Vorgabe: *Mitgliedsbeitrag BdF* und das Jahr der Fälligkeit |
+| Verwendungszweck | Steht auf dem Kontoauszug des Mitglieds. Vorgabe: *Mitgliedsbeitrag BdF* und das Jahr der Fälligkeit bzw. *Nenngeld BdF*. Beim Wechsel zwischen Beitrag und Nenngeld wechselt die Vorgabe mit, solange der Text nicht von Hand geändert wurde |
 | Ersatzdatum der Mandatsunterschrift | Für Mitglieder ohne eingetragenes Datum, etwa der Tag, an dem der Verein auf SEPA umgestellt hat. Leer lassen, um sie zu überspringen |
 
 **Vorschau** zeigt Anzahl und Summe, alle Posten und die übersprungenen
 Mitglieder mit Grund. Erst dann erscheint **Datei herunterladen (pain.008)**;
-die Datei heißt `SEPA-Lastschrift_BdF_JJJJMMTT-HHMM.xml`.
+die Datei heißt `SEPA-Lastschrift_BdF_Beitrag_JJJJMMTT-HHMM.xml` bzw.
+`SEPA-Lastschrift_BdF_Nenngeld_JJJJMMTT-HHMM.xml`.
 
 ### Wer eingezogen wird
 
-In Frage kommt jeder Spieler mit Häkchen *SEPA-Mandat Beitrag*, der nicht
-archiviert ist.
+In Frage kommt jeder Spieler mit Häkchen *SEPA-Mandat Beitrag* bzw.
+*SEPA-Mandat Nenngeld*, der nicht archiviert ist.
 
-* **Saldo:** Eingezogen wird, was das Beitragskonto zum Stichtag als offen
-  ausweist (negativer Saldo). Wer nichts schuldet oder Guthaben hat, wird nicht
+* **Saldo:** Eingezogen wird, was das Beitrags- bzw. Nenngeldkonto zum
+  Stichtag als offen ausweist (negativer Saldo). Wer nichts schuldet oder Guthaben hat, wird nicht
   belastet; die Vorschau nennt nur die Anzahl.
 * **Fester Beitrag:** Jedes Mitglied, dessen Mitgliedschaft am Fälligkeitstag
   läuft, wird mit dem Betrag belastet, gleich, was das Beitragskonto sagt.
+  Beim Nenngeld gibt es das nicht — es fällt je Turnier an.
 
 ### Wer übersprungen wird
 
@@ -114,7 +125,10 @@ Ziffern und wenige Satzzeichen. Umlaute werden umschrieben (*Müller* →
 3. StarMoney zeigt die Sammellastschrift mit allen Einzelposten. Anzahl und
    Summe mit der Vorschau vergleichen, dann wie gewohnt freigeben.
 
-Jede Erstellung wird mit der Zahl der Posten im Systemprotokoll vermerkt.
+Beitrag und Nenngeld kommen immer in getrennte Dateien. Wer beides einziehen
+will, erstellt zwei Dateien nacheinander.
+
+Jede Erstellung wird mit Art und Zahl der Posten im Systemprotokoll vermerkt.
 
 ## Technik
 

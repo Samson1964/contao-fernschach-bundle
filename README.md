@@ -98,7 +98,7 @@ Alle Einstellungen stehen unter *System → Einstellungen* in der Legende
 
 In der eigenen Legende **Fernschach-Verwaltung: SEPA-Lastschrift** stehen
 Kontoinhaber, Gläubiger-ID, IBAN und BIC des Vereinskontos für die
-[SEPA-Lastschrift](#sepa-lastschrift-beitrag).
+[SEPA-Lastschrift](#sepa-lastschrift-beitrag-und-nenngeld).
 
 ### Prüfungen bei Turnieranmeldungen
 
@@ -505,13 +505,15 @@ Frontend-Mitgliedskonto zugeordnet ist: *Ja*, *Ja (gesperrt)* bei einem
 deaktivierten Konto oder *Nein*. Ohne Konto kann sich der Spieler nicht anmelden
 und weder Turniermeldungen abgeben noch seinen Kontoauszug einsehen.
 
-### SEPA-Lastschrift Beitrag
+### SEPA-Lastschrift Beitrag und Nenngeld
 
 Schaltfläche **SEPA-Lastschrift** im Modul *Spieler*: erzeugt aus allen
-Mitgliedern mit SEPA-Mandat Beitrag eine Sammellastschrift im Format
-**pain.008.001.08** zum Einlesen in StarMoney Business. Eingezogen wird der
-offene Saldo des Beitragskontos oder wahlweise ein fester Jahresbeitrag; die
-Mandatsreferenz ist `BDF-` und die BdF-Nummer. Vor dem Herunterladen zeigt eine
+Mitgliedern mit SEPA-Mandat Beitrag bzw. Nenngeld eine Sammellastschrift im
+Format **pain.008.001.08** zum Einlesen in StarMoney Business. Beim Beitrag
+wird der offene Saldo des Beitragskontos oder wahlweise ein fester
+Jahresbeitrag eingezogen, beim Nenngeld der offene Saldo des Nenngeldkontos.
+Die Mandatsreferenz ist `BDF-` und die BdF-Nummer, beim Nenngeld mit dem
+Zusatz `-NG`. Vor dem Herunterladen zeigt eine
 Vorschau Summe, Posten und die übersprungenen Mitglieder mit Grund. Gebucht wird
 dabei nichts.
 
@@ -660,7 +662,7 @@ mit einem Fehler abzubrechen.
 * [Anmeldungen zu Mannschaftsturnieren](docs/TURNIERANMELDUNGEN_MANNSCHAFT.md)
 * [Meldungen zuweisen](docs/MELDUNGEN_ZUWEISEN.md)
 * [Beitrittserklärung](docs/BEITRITTSERKLAERUNG.md)
-* [SEPA-Lastschrift Beitrag](docs/SEPA_LASTSCHRIFT.md)
+* [SEPA-Lastschrift Beitrag und Nenngeld](docs/SEPA_LASTSCHRIFT.md)
 * [Wartungsarbeiten](docs/WARTUNG.md)
 
 ## Lizenz

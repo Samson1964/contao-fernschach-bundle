@@ -1,6 +1,6 @@
 <?php
 /**
- * Backend-Vorlage: SEPA-Lastschrift Beitrag (Modul Spieler, key=exportSEPA,
+ * Backend-Vorlage: SEPA-Lastschrift Beitrag oder Nenngeld (Modul Spieler, key=exportSEPA,
  * siehe Classes\Sepa\Seite)
  *
  * Oben das Vereinskonto aus den Einstellungen, darunter das Formular, nach
@@ -22,7 +22,7 @@
 		<input type="hidden" name="FORM_SUBMIT" value="<?= $this->m($this->formular) ?>">
 		<input type="hidden" name="REQUEST_TOKEN" value="<?= $this->m($this->token) ?>">
 
-		<h2 class="sub_headline">SEPA-Lastschrift Beitrag</h2>
+		<h2 class="sub_headline">SEPA-Lastschrift</h2>
 
 		<div class="tl_tbox cf">
 			<div class="widget clr">
@@ -52,7 +52,15 @@
 			<?php endif; ?>
 
 			<div class="tl_tbox cf">
-				<div class="widget w50">
+				<div class="widget clr">
+					<h3>Was wird eingezogen?</h3>
+					<div class="tl_radio_container">
+						<input type="radio" name="konto" id="konto_beitrag" class="tl_radio" value="beitrag"<?= 'beitrag' === $this->eingabe['konto'] ? ' checked' : '' ?>> <label for="konto_beitrag">Beitrag — Mitglieder mit SEPA-Mandat Beitrag, Mandatsreferenz BDF-Nummer</label><br>
+						<input type="radio" name="konto" id="konto_nenngeld" class="tl_radio" value="nenngeld"<?= 'nenngeld' === $this->eingabe['konto'] ? ' checked' : '' ?>> <label for="konto_nenngeld">Nenngeld — Mitglieder mit SEPA-Mandat Nenngeld, Mandatsreferenz BDF-Nummer-NG</label>
+					</div>
+				</div>
+
+				<div class="widget w50 clr">
 					<h3><label for="ctrl_faelligkeit">Fälligkeitstag</label></h3>
 					<input type="text" name="faelligkeit" id="ctrl_faelligkeit" class="tl_text" value="<?= $this->m($this->eingabe['faelligkeitText']) ?>">
 					<p class="tl_help tl_tip">Tag, an dem die Bank einzieht, als TT.MM.JJJJ. Die Datei muss spätestens einen Bankarbeitstag vorher bei der Bank sein.</p>
@@ -69,8 +77,8 @@
 				<div class="widget clr">
 					<h3>Betrag</h3>
 					<div class="tl_radio_container">
-						<input type="radio" name="modus" id="modus_saldo" class="tl_radio" value="saldo"<?= 'saldo' === $this->eingabe['modus'] ? ' checked' : '' ?>> <label for="modus_saldo">Offener Saldo des Beitragskontos</label><br>
-						<input type="radio" name="modus" id="modus_fest" class="tl_radio" value="fest"<?= 'fest' === $this->eingabe['modus'] ? ' checked' : '' ?>> <label for="modus_fest">Fester Jahresbeitrag für alle Mitglieder mit laufender Mitgliedschaft</label>
+						<input type="radio" name="modus" id="modus_saldo" class="tl_radio" value="saldo"<?= 'saldo' === $this->eingabe['modus'] ? ' checked' : '' ?>> <label for="modus_saldo">Offener Saldo des Beitrags- bzw. Nenngeldkontos</label><br>
+						<input type="radio" name="modus" id="modus_fest" class="tl_radio" value="fest"<?= 'fest' === $this->eingabe['modus'] ? ' checked' : '' ?>> <label for="modus_fest">Fester Jahresbeitrag für alle Mitglieder mit laufender Mitgliedschaft (nur Beitrag)</label>
 					</div>
 				</div>
 				<div class="widget w50">
