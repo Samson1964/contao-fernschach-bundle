@@ -35,6 +35,10 @@ use Symfony\Component\HttpFoundation\Response;
  * übersprungen wird und warum. Erst dann lädt er die Datei herunter und liest
  * sie in StarMoney Business ein (Sammellastschrift → Import → SEPA-XML).
  *
+ * Auf Wunsch wird der Lauf auf mehrere Dateien zu je höchstens n
+ * Lastschriften aufgeteilt (@see Aufteilung); mehrere Dateien kommen
+ * zusammen als ZIP-Archiv.
+ *
  * Geschrieben wird dabei nichts: Die Seite bucht nicht auf den Beitrags-
  * oder Nenngeldkonten. Den Zahlungseingang trägt der Schatzmeister wie bisher ein,
  * wenn die Bank die Lastschriften eingezogen hat.
@@ -115,6 +119,9 @@ class Seite extends Backend
 						self::sende($arrAuftraggeber, $arrEingabe, $arrErgebnis['posten']);
 					}
 				}
+
+				// Für die Vorschau: Lastschriften und Summe je Datei
+				$arrErgebnis['dateien'] = Aufteilung::uebersicht(Aufteilung::teile($arrErgebnis['posten'], $arrEingabe['jeDatei']));
 			}
 		}
 
@@ -181,7 +188,11 @@ class Seite extends Backend
 	 * selbst geändert, wechselt die Vorgabe mit — sonst stünde auf dem
 	 * Kontoauszug „Mitgliedsbeitrag“ über einem Nenngeld.
 	 *
-	 * @return array{konto: string, faelligkeitText: string, faelligkeit: int, sequenz: string, modus: string, stichtag: string, betragText: string, betragFest: int, zweck: string, ersatzdatumText: string, ersatzdatum: int}
+	 * Die Zahl der Lastschriften je Datei ist mit Aufteilung::VORGABE
+	 * vorbelegt. Was keine ganze Zahl ab 0 ist, kommt als -1 an und wird von
+	 * pruefeEingabe() bemängelt.
+	 *
+	 * @return array{konto: string, faelligkeitText: string, faelligkeit: int, sequenz: string, modus: string, stichtag: string, betragText: string, betragFest: int, zweck: string, ersatzdatumText: string, ersatzdatum: int, jeDateiText: string, jeDatei: int}
 	 */
 	private static function eingabe(): array
 	{
@@ -191,6 +202,7 @@ class Seite extends Backend
 		$strKonto = Auswahl::NENNGELD === Input::post('konto') ? Auswahl::NENNGELD : Auswahl::BEITRAG;
 		$strAnderes = Auswahl::NENNGELD === $strKonto ? Auswahl::BEITRAG : Auswahl::NENNGELD;
 		$strZweck = $blnGesendet ? trim(StringUtil::decodeEntities((string) Input::post('zweck'))) : '';
+		$strJeDatei = $blnGesendet ? trim((string) Input::post('jeDatei')) : (string) Aufteilung::VORGABE;
 
 		if (!$blnGesendet || $strZweck === self::zweckVorgabe($strAnderes, $intFaelligkeit))
 		{
@@ -210,6 +222,8 @@ class Seite extends Backend
 			'zweck'           => $strZweck,
 			'ersatzdatumText' => trim((string) Input::post('ersatzdatum')),
 			'ersatzdatum'     => self::tag(trim((string) Input::post('ersatzdatum'))),
+			'jeDateiText'     => $strJeDatei,
+			'jeDatei'         => '' !== $strJeDatei && ctype_digit($strJeDatei) ? (int) $strJeDatei : -1,
 		);
 	}
 
@@ -277,44 +291,74 @@ class Seite extends Backend
 			$arrFehler[] = 'Der Verwendungszweck fehlt.';
 		}
 
+		if ($arrEingabe['jeDatei'] < 0)
+		{
+			$arrFehler[] = 'Lastschriften je Datei: Erwartet wird eine ganze Zahl, etwa 20; 0 heißt alle in eine Datei.';
+		}
+
 		return $arrFehler;
 	}
 
 	/**
-	 * Liefert die Datei aus.
+	 * Liefert die Datei aus — oder, bei mehreren Teilen, ein ZIP-Archiv.
+	 *
+	 * Die Posten werden nach der Eingabe „Lastschriften je Datei“ aufgeteilt
+	 * (@see Aufteilung::teile()). Jeder Teil ist ein vollständiger Auftrag mit
+	 * eigener Kennung (MsgId) „…-01“, „…-02“ usw.; die Bank weist eine Datei
+	 * zurück, deren Kennung sie schon kennt. Ergibt sich nur ein Teil, sieht
+	 * alles aus wie ohne Aufteilung: eine XML-Datei, Kennung ohne Nummer.
 	 *
 	 * @param array{name: string, iban: string, bic: string, glaeubigerId: string} $arrAuftraggeber Das Vereinskonto
-	 * @param array<string, mixed>                                                 $arrEingabe      Die Eingaben
-	 * @param array<int, array<string, mixed>>                                     $arrPosten       Die Posten
+	 * @param array<string, mixed>                                                 $arrEingabe      Die Eingaben (@see eingabe())
+	 * @param array<int, array<string, mixed>>                                     $arrPosten       Die Posten, mindestens einer
 	 *
 	 * @return void Kehrt nicht zurück
 	 *
-	 * @throws ResponseException Mit der Datei als Antwort
+	 * @throws ResponseException Mit der Datei oder dem Archiv als Antwort
 	 */
 	private static function sende(array $arrAuftraggeber, array $arrEingabe, array $arrPosten): void
 	{
 		$intJetzt = time();
 		$blnNenngeld = Auswahl::NENNGELD === $arrEingabe['konto'];
-		$strXml = Lastschriftdatei::erzeuge(
-			array
-			(
-				'name'         => Zeichen::text($arrAuftraggeber['name'], 70),
-				'iban'         => $arrAuftraggeber['iban'],
-				'bic'          => $arrAuftraggeber['bic'],
-				'glaeubigerId' => $arrAuftraggeber['glaeubigerId'],
-				'faelligkeit'  => Auswahl::isoDatum($arrEingabe['faelligkeit']),
-				'sequenz'      => $arrEingabe['sequenz'],
-				'nachrichtId'  => 'BDF-SEPA-'.($blnNenngeld ? 'NG-' : '').date('YmdHis', $intJetzt),
-				'erstellt'     => $intJetzt,
-			),
-			$arrPosten
-		);
+		$strKennung = 'BDF-SEPA-'.($blnNenngeld ? 'NG-' : '').date('YmdHis', $intJetzt);
+		$strName = 'SEPA-Lastschrift_BdF_'.($blnNenngeld ? 'Nenngeld' : 'Beitrag').'_'.date('Ymd-Hi', $intJetzt);
+		$arrPakete = Aufteilung::teile($arrPosten, $arrEingabe['jeDatei']);
+		$intAnzahl = \count($arrPakete);
+		$arrDateien = array();
 
-		$objAntwort = new Response($strXml);
-		$objAntwort->headers->set('Content-Type', 'application/xml; charset=UTF-8');
-		$objAntwort->headers->set('Content-Disposition', 'attachment; filename="SEPA-Lastschrift_BdF_'.($blnNenngeld ? 'Nenngeld' : 'Beitrag').'_'.date('Ymd-Hi', $intJetzt).'.xml"');
+		foreach ($arrPakete as $intIndex => $arrPaket)
+		{
+			$strDatei = Aufteilung::nummeriere($strName, $intIndex + 1, $intAnzahl).'.xml';
+			$arrDateien[$strDatei] = Lastschriftdatei::erzeuge(
+				array
+				(
+					'name'         => Zeichen::text($arrAuftraggeber['name'], 70),
+					'iban'         => $arrAuftraggeber['iban'],
+					'bic'          => $arrAuftraggeber['bic'],
+					'glaeubigerId' => $arrAuftraggeber['glaeubigerId'],
+					'faelligkeit'  => Auswahl::isoDatum($arrEingabe['faelligkeit']),
+					'sequenz'      => $arrEingabe['sequenz'],
+					'nachrichtId'  => Aufteilung::nummeriere($strKennung, $intIndex + 1, $intAnzahl),
+					'erstellt'     => $intJetzt,
+				),
+				$arrPaket
+			);
+		}
 
-		Scope::log('Fernschach-Verwaltung: SEPA-Lastschriftdatei '.($blnNenngeld ? 'Nenngeld' : 'Beitrag').' mit '.\count($arrPosten).' Posten erzeugt', __METHOD__);
+		if (1 === $intAnzahl)
+		{
+			$objAntwort = new Response(reset($arrDateien));
+			$objAntwort->headers->set('Content-Type', 'application/xml; charset=UTF-8');
+			$objAntwort->headers->set('Content-Disposition', 'attachment; filename="'.key($arrDateien).'"');
+		}
+		else
+		{
+			$objAntwort = new Response(Aufteilung::zip($arrDateien));
+			$objAntwort->headers->set('Content-Type', 'application/zip');
+			$objAntwort->headers->set('Content-Disposition', 'attachment; filename="'.$strName.'.zip"');
+		}
+
+		Scope::log('Fernschach-Verwaltung: SEPA-Lastschrift '.($blnNenngeld ? 'Nenngeld' : 'Beitrag').' mit '.\count($arrPosten).' Posten in '.$intAnzahl.(1 === $intAnzahl ? ' Datei' : ' Dateien').' erzeugt', __METHOD__);
 
 		throw new ResponseException($objAntwort);
 	}

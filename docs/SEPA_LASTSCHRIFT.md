@@ -2,7 +2,8 @@
 
 Seit Version 2.15.0 erzeugt die Fernschach-Verwaltung aus den Mitgliedern mit
 SEPA-Mandat eine **Sammellastschrift im Format pain.008.001.08** (SEPA-XML),
-seit 2.16.0 wahlweise für den **Beitrag** oder für offene **Nenngelder**.
+seit 2.16.0 wahlweise für den **Beitrag** oder für offene **Nenngelder**,
+seit 2.17.0 auf Wunsch aufgeteilt auf mehrere Dateien.
 Diese Datei liest der Schatzmeister in **StarMoney Business** ein und gibt sie
 dort wie gewohnt an die Bank frei.
 
@@ -78,11 +79,30 @@ Modul **Spieler** → Schaltfläche **SEPA-Lastschrift**.
 | Fester Beitrag in Euro | Nur beim festen Beitrag, etwa `30,00` |
 | Verwendungszweck | Steht auf dem Kontoauszug des Mitglieds. Vorgabe: *Mitgliedsbeitrag BdF* und das Jahr der Fälligkeit bzw. *Nenngeld BdF*. Beim Wechsel zwischen Beitrag und Nenngeld wechselt die Vorgabe mit, solange der Text nicht von Hand geändert wurde |
 | Ersatzdatum der Mandatsunterschrift | Für Mitglieder ohne eingetragenes Datum, etwa der Tag, an dem der Verein auf SEPA umgestellt hat. Leer lassen, um sie zu überspringen |
+| Lastschriften je Datei | Höchstens so viele Lastschriften kommen in eine Datei. Vorgabe: `20`. `0` heißt alle in eine Datei. Siehe *Aufteilen auf mehrere Dateien* |
 
 **Vorschau** zeigt Anzahl und Summe, alle Posten und die übersprungenen
 Mitglieder mit Grund. Erst dann erscheint **Datei herunterladen (pain.008)**;
 die Datei heißt `SEPA-Lastschrift_BdF_Beitrag_JJJJMMTT-HHMM.xml` bzw.
 `SEPA-Lastschrift_BdF_Nenngeld_JJJJMMTT-HHMM.xml`.
+
+### Aufteilen auf mehrere Dateien
+
+Mit **Lastschriften je Datei** wird ein Lauf in mehrere Aufträge zerlegt,
+etwa 45 Lastschriften bei 20 je Datei in drei Dateien mit 20, 20 und 5. Die
+Reihenfolge ist die der Vorschau.
+
+* Die **Vorschau** nennt dann Anzahl und Summe je Datei, und in der Liste der
+  Posten steht vor jedem die Nummer seiner Datei.
+* Statt einer Datei gibt es **ein ZIP-Archiv**
+  (`SEPA-Lastschrift_BdF_Beitrag_JJJJMMTT-HHMM.zip`) mit den Dateien
+  `…_JJJJMMTT-HHMM-01.xml`, `…-02.xml` usw. Die Schaltfläche heißt dann
+  **ZIP mit n Dateien herunterladen**.
+* Jede Datei ist ein vollständiger Auftrag mit eigener Kennung (`…-01`,
+  `…-02`). Die Bank weist eine Datei zurück, deren Kennung sie schon kennt —
+  deshalb darf keine Datei doppelt eingereicht werden.
+* Passt alles in eine Datei (oder steht `0` im Feld), bleibt es bei einer
+  einzelnen XML-Datei ohne Nummer, wie ohne Aufteilung.
 
 ### Wer eingezogen wird
 
@@ -120,15 +140,18 @@ Ziffern und wenige Satzzeichen. Umlaute werden umschrieben (*Müller* →
 ## In StarMoney Business einlesen
 
 1. *Sammellastschrift → Import → SEPA-XML*, die heruntergeladene Datei wählen.
+   Ein ZIP-Archiv vorher auspacken und die Dateien einzeln einlesen.
 2. Als Auftraggeberkonto das Vereinskonto wählen. Die IBAN muss mit der aus
    den Einstellungen übereinstimmen.
 3. StarMoney zeigt die Sammellastschrift mit allen Einzelposten. Anzahl und
-   Summe mit der Vorschau vergleichen, dann wie gewohnt freigeben.
+   Summe mit der Vorschau vergleichen (bei Aufteilung je Datei), dann wie
+   gewohnt freigeben.
 
 Beitrag und Nenngeld kommen immer in getrennte Dateien. Wer beides einziehen
 will, erstellt zwei Dateien nacheinander.
 
-Jede Erstellung wird mit Art und Zahl der Posten im Systemprotokoll vermerkt.
+Jede Erstellung wird mit Art, Zahl der Posten und Zahl der Dateien im
+Systemprotokoll vermerkt.
 
 ## Technik
 
@@ -138,6 +161,7 @@ Jede Erstellung wird mit Art und Zahl der Posten im Systemprotokoll vermerkt.
 | `Classes\Sepa\Auswahl` | Liest die Mitglieder und bildet die Posten samt Übersprungenen |
 | `Classes\Sepa\Lastschriftdatei` | Schreibt die XML-Datei; kennt weder Datenbank noch Contao |
 | `Classes\Sepa\Zeichen` | Zeichensatz, IBAN-, BIC- und Gläubiger-ID-Prüfung, Mandatsreferenz |
+| `Classes\Sepa\Aufteilung` | Teilt die Posten auf mehrere Dateien, nummeriert Kennungen und Dateinamen, packt das ZIP-Archiv |
 
 Beträge werden durchgehend in Cent gerechnet, damit die Kontrollsumme auf den
 Cent stimmt. Die Tests unter `tests/Classes/Sepa` prüfen jede erzeugte Datei

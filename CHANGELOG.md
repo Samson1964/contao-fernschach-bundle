@@ -1,5 +1,11 @@
 # Fernschach-Verwaltung Changelog
 
+## Version 2.17.0 (2026-12-15)
+
+* Add: **SEPA-Lastschrift auf mehrere Dateien aufteilen.** Neues Feld *Lastschriften je Datei* auf der Seite *SEPA-Lastschrift* (Vorgabe 20, 0 = alle in eine Datei). Ergeben sich mehrere Dateien, kommen sie zusammen als ZIP-Archiv; jede Datei ist ein vollständiger Auftrag mit eigener Kennung (`…-01`, `…-02`). Die Vorschau zeigt Anzahl und Summe je Datei und bei jedem Posten die Nummer seiner Datei
+* Change: `composer.json` verlangt die PHP-Erweiterung `zip` ausdrücklich. Sie war schon bisher über PhpSpreadsheet nötig
+* Add: Tests für die Aufteilung; jede Teildatei wird gegen das amtliche Schema geprüft, und die Teile ergeben zusammen genau den ganzen Lauf
+
 ## Version 2.16.0 (2026-12-07)
 
 * Add: **SEPA-Lastschrift Nenngeld.** Auf der Seite *SEPA-Lastschrift* lässt sich jetzt wählen, ob der Beitrag oder offene Nenngelder eingezogen werden. Beim Nenngeld kommen alle Mitglieder mit SEPA-Mandat Nenngeld in Frage, eingezogen wird der offene Saldo des Nenngeldkontos zum Stichtag. Das Nenngeld-Mandat ist ein eigenes Mandat und trägt die Mandatsreferenz `BDF-` + BdF-Nummer + `-NG`. Beitrag und Nenngeld kommen in getrennte Dateien

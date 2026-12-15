@@ -514,8 +514,10 @@ wird der offene Saldo des Beitragskontos oder wahlweise ein fester
 Jahresbeitrag eingezogen, beim Nenngeld der offene Saldo des Nenngeldkontos.
 Die Mandatsreferenz ist `BDF-` und die BdF-Nummer, beim Nenngeld mit dem
 Zusatz `-NG`. Vor dem Herunterladen zeigt eine
-Vorschau Summe, Posten und die übersprungenen Mitglieder mit Grund. Gebucht wird
-dabei nichts.
+Vorschau Summe, Posten und die übersprungenen Mitglieder mit Grund. Auf Wunsch
+wird der Lauf auf mehrere Dateien zu je höchstens n Lastschriften aufgeteilt
+(Vorgabe 20, 0 = alle in eine Datei); mehrere Dateien kommen als ZIP-Archiv.
+Gebucht wird dabei nichts.
 
 Einrichtung, Felder und Ablauf: [docs/SEPA_LASTSCHRIFT.md](docs/SEPA_LASTSCHRIFT.md).
 

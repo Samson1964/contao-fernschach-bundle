@@ -40,6 +40,76 @@ class VorlageTest extends TestCase
 	 */
 	public function testVorschauLaesstSichRendern(): void
 	{
+		$strHtml = $this->rendere(array('konto' => 'nenngeld', 'jeDateiText' => '20', 'jeDatei' => 20), array
+		(
+			'summe'         => 4250,
+			'ohneBetrag'    => 1,
+			'posten'        => array($this->einPosten('99999', 4250)),
+			'uebersprungen' => array(array('bdfNummer' => '', 'name' => 'Ausgedacht, Anton', 'grund' => 'keine BdF-Nummer')),
+			'dateien'       => array(array('anzahl' => 1, 'summe' => 4250)),
+		));
+
+		$this->assertStringContainsString('42,50 €', $strHtml);
+		$this->assertStringContainsString('BDF-99999', $strHtml);
+		// Die Auswahl Beitrag/Nenngeld steht auf dem gewählten Konto
+		$this->assertMatchesRegularExpression('/value="nenngeld" checked/', $strHtml);
+		$this->assertDoesNotMatchRegularExpression('/value="beitrag" checked/', $strHtml);
+		// Eine Datei: keine Aufteilung, keine Spalte „Datei“, kein ZIP
+		$this->assertStringContainsString('name="jeDatei" id="ctrl_jeDatei" class="tl_text" inputmode="numeric" value="20"', $strHtml);
+		$this->assertStringNotContainsString('Aufgeteilt in', $strHtml);
+		$this->assertStringNotContainsString('>Datei</th>', $strHtml);
+		$this->assertStringContainsString('>Datei herunterladen (pain.008)<', $strHtml);
+	}
+
+	/**
+	 * Bei mehreren Dateien nennt die Vorschau Anzahl und Summe je Datei,
+	 * jeder Posten trägt seine Dateinummer, und es gibt ein ZIP.
+	 *
+	 * @return void
+	 */
+	public function testVorschauMitAufteilung(): void
+	{
+		$strHtml = $this->rendere(array('konto' => 'beitrag', 'jeDateiText' => '2', 'jeDatei' => 2), array
+		(
+			'summe'         => 600,
+			'ohneBetrag'    => 0,
+			'posten'        => array($this->einPosten('90001', 100), $this->einPosten('90002', 200), $this->einPosten('90003', 300)),
+			'uebersprungen' => array(),
+			'dateien'       => array(array('anzahl' => 2, 'summe' => 300), array('anzahl' => 1, 'summe' => 300)),
+		));
+
+		$this->assertStringContainsString('Aufgeteilt in <strong>2 Dateien</strong> zu je höchstens 2 Lastschriften', $strHtml);
+		$this->assertStringContainsString('Datei 1: 2 Lastschriften über 3,00 €', $strHtml);
+		$this->assertStringContainsString('Datei 2: 1 Lastschrift über 3,00 €', $strHtml);
+		$this->assertStringContainsString('>ZIP mit 2 Dateien herunterladen (pain.008)<', $strHtml);
+		// Dateinummer vor der BdF-Nummer: 90001 und 90002 in Datei 1, 90003 in Datei 2
+		$this->assertMatchesRegularExpression('#<td class="tl_file_list">1</td>\s*<td class="tl_file_list">90002</td>#', $strHtml);
+		$this->assertMatchesRegularExpression('#<td class="tl_file_list">2</td>\s*<td class="tl_file_list">90003</td>#', $strHtml);
+	}
+
+	/**
+	 * Ein erfundener Posten für die Vorschau.
+	 *
+	 * @param string $strBdfNummer BdF-Nummer
+	 * @param int    $intBetrag    Betrag in Cent
+	 *
+	 * @return array<string, mixed> Der Posten
+	 */
+	private function einPosten(string $strBdfNummer, int $intBetrag): array
+	{
+		return array('bdfNummer' => $strBdfNummer, 'name' => 'Erfunden '.$strBdfNummer, 'iban' => 'DE02120300000000202051', 'mandat' => 'BDF-'.$strBdfNummer, 'mandatsdatum' => '2020-01-01', 'betrag' => $intBetrag);
+	}
+
+	/**
+	 * Rendert die Vorlage mit Vorschau.
+	 *
+	 * @param array<string, mixed> $arrEingabe  Abweichungen von den Vorgaben des Formulars
+	 * @param array<string, mixed> $arrErgebnis Das Ergebnis, wie Seite::exportSEPA() es der Vorlage gibt
+	 *
+	 * @return string Das HTML
+	 */
+	private function rendere(array $arrEingabe, array $arrErgebnis): string
+	{
 		$objVorlage = new ContaoVorlageNachbildung(array
 		(
 			'm'                  => static function ($varWert): string { return htmlspecialchars((string) $varWert, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'); },
@@ -51,24 +121,12 @@ class VorlageTest extends TestCase
 			'formular'           => 'fernschach_sepa',
 			'auftraggeber'       => array('name' => 'Testverein', 'iban' => 'DE02120300000000202051', 'bic' => '', 'glaeubigerId' => 'DE98ZZZ09999999999'),
 			'fehlerAuftraggeber' => array(),
-			'eingabe'            => array('konto' => 'nenngeld', 'modus' => 'saldo', 'betragText' => '', 'ersatzdatumText' => '', 'faelligkeitText' => '15.01.2027', 'sequenz' => 'RCUR', 'stichtag' => '', 'zweck' => 'Beitrag 2027'),
+			'eingabe'            => array_merge(array('konto' => 'beitrag', 'modus' => 'saldo', 'betragText' => '', 'ersatzdatumText' => '', 'faelligkeitText' => '15.01.2027', 'sequenz' => 'RCUR', 'stichtag' => '', 'zweck' => 'Beitrag 2027', 'jeDateiText' => '20', 'jeDatei' => 20), $arrEingabe),
 			'fehler'             => array(),
-			'ergebnis'           => array
-			(
-				'summe'         => 4250,
-				'ohneBetrag'    => 1,
-				'posten'        => array(array('bdfNummer' => '99999', 'name' => 'Erfunden, Erika', 'iban' => 'DE02120300000000202051', 'mandat' => 'BDF-99999', 'mandatsdatum' => '2020-01-01', 'betrag' => 4250)),
-				'uebersprungen' => array(array('bdfNummer' => '', 'name' => 'Ausgedacht, Anton', 'grund' => 'keine BdF-Nummer')),
-			),
+			'ergebnis'           => $arrErgebnis,
 		));
 
-		$strHtml = $objVorlage->rendere(__DIR__.'/../../../src/Resources/contao/templates/be_fernschach_sepa.html5');
-
-		$this->assertStringContainsString('42,50 €', $strHtml);
-		$this->assertStringContainsString('BDF-99999', $strHtml);
-		// Die Auswahl Beitrag/Nenngeld steht auf dem gewählten Konto
-		$this->assertMatchesRegularExpression('/value="nenngeld" checked/', $strHtml);
-		$this->assertDoesNotMatchRegularExpression('/value="beitrag" checked/', $strHtml);
+		return $objVorlage->rendere(__DIR__.'/../../../src/Resources/contao/templates/be_fernschach_sepa.html5');
 	}
 }
 

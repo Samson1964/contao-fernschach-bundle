@@ -4,8 +4,9 @@
  * siehe Classes\Sepa\Seite)
  *
  * Oben das Vereinskonto aus den Einstellungen, darunter das Formular, nach
- * „Vorschau“ die Posten und die übersprungenen Mitglieder. Alle Werte kommen
- * unmaskiert an und laufen durch $this->m().
+ * „Vorschau“ die Posten (bei Aufteilung mit Übersicht je Datei) und die
+ * übersprungenen Mitglieder. Alle Werte kommen unmaskiert an und laufen
+ * durch $this->m().
  *
  * Feld-Markup wie in Contaos eigenen Formularen: Kasten „tl_tbox cf“, Felder
  * „widget w50“ — ohne „cf“ ragen die Felder aus dem Kasten.
@@ -102,6 +103,12 @@
 					<input type="text" name="ersatzdatum" id="ctrl_ersatzdatum" class="tl_text" value="<?= $this->m($this->eingabe['ersatzdatumText']) ?>">
 					<p class="tl_help tl_tip">Für Mitglieder, bei denen kein Datum eingetragen ist. Leer lassen, um sie zu überspringen.</p>
 				</div>
+
+				<div class="widget w50 clr">
+					<h3><label for="ctrl_jeDatei">Lastschriften je Datei</label></h3>
+					<input type="text" name="jeDatei" id="ctrl_jeDatei" class="tl_text" inputmode="numeric" value="<?= $this->m($this->eingabe['jeDateiText']) ?>">
+					<p class="tl_help tl_tip">Höchstens so viele Lastschriften kommen in eine Datei; 0 heißt alle in eine Datei. Mehrere Dateien kommen zusammen als ZIP-Archiv.</p>
+				</div>
 			</div>
 
 			<?php if ($this->ergebnis): ?>
@@ -110,10 +117,21 @@
 						<h3>Vorschau</h3>
 						<p><strong><?= count($this->ergebnis['posten']) ?> <?= 1 === count($this->ergebnis['posten']) ? 'Lastschrift' : 'Lastschriften' ?> über zusammen <?= $this->m($this->betrag($this->ergebnis['summe'])) ?></strong><?php if ($this->ergebnis['ohneBetrag'] > 0): ?> · <?= (int) $this->ergebnis['ohneBetrag'] ?> Mitglieder mit SEPA-Mandat haben nichts offen<?php endif; ?></p>
 
+						<?php $intDateien = count($this->ergebnis['dateien'] ?? array()); ?>
+						<?php if ($intDateien > 1): ?>
+							<p>Aufgeteilt in <strong><?= $intDateien ?> Dateien</strong> zu je höchstens <?= (int) $this->eingabe['jeDatei'] ?> Lastschriften:</p>
+							<ul>
+								<?php foreach ($this->ergebnis['dateien'] as $intIndex => $arrDatei): ?>
+									<li>Datei <?= $intIndex + 1 ?>: <?= (int) $arrDatei['anzahl'] ?> <?= 1 === (int) $arrDatei['anzahl'] ? 'Lastschrift' : 'Lastschriften' ?> über <?= $this->m($this->betrag($arrDatei['summe'])) ?></li>
+								<?php endforeach; ?>
+							</ul>
+						<?php endif; ?>
+
 						<?php if ($this->ergebnis['posten']): ?>
 							<table class="tl_listing">
 								<thead>
 									<tr>
+										<?php if ($intDateien > 1): ?><th class="tl_folder_tlist">Datei</th><?php endif; ?>
 										<th class="tl_folder_tlist">BdF-Nr.</th>
 										<th class="tl_folder_tlist">Kontoinhaber</th>
 										<th class="tl_folder_tlist">IBAN</th>
@@ -122,8 +140,9 @@
 									</tr>
 								</thead>
 								<tbody>
-									<?php foreach ($this->ergebnis['posten'] as $arrPosten): ?>
+									<?php foreach (array_values($this->ergebnis['posten']) as $intNr => $arrPosten): ?>
 										<tr>
+											<?php if ($intDateien > 1): ?><td class="tl_file_list"><?= intdiv($intNr, (int) $this->eingabe['jeDatei']) + 1 ?></td><?php endif; ?>
 											<td class="tl_file_list"><?= $this->m($arrPosten['bdfNummer']) ?></td>
 											<td class="tl_file_list"><?= $this->m($arrPosten['name']) ?></td>
 											<td class="tl_file_list"><?= $this->m($arrPosten['iban']) ?></td>
@@ -158,7 +177,8 @@
 			<div class="tl_submit_container">
 				<button type="submit" name="vorschau" value="1" class="tl_submit">Vorschau</button>
 				<?php if ($this->ergebnis && $this->ergebnis['posten']): ?>
-					<button type="submit" name="datei" value="1" class="tl_submit">Datei herunterladen (pain.008)</button>
+					<?php $intDateien = count($this->ergebnis['dateien'] ?? array()); ?>
+					<button type="submit" name="datei" value="1" class="tl_submit"><?= $intDateien > 1 ? 'ZIP mit '.$intDateien.' Dateien herunterladen (pain.008)' : 'Datei herunterladen (pain.008)' ?></button>
 				<?php endif; ?>
 			</div>
 		</div>
