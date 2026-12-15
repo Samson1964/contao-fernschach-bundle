@@ -134,6 +134,13 @@ Die zentrale Personendatenbank: Stammdaten, zwei Anschriften, Kontaktdaten,
 BdF- und ICCF-Mitgliedsnummer, Mitgliedschaftszeiträume, Spielberechtigungen,
 Qualifikationen, Ehrungen, Titelnormen und SEPA-Mandate.
 
+Unter der Legende **Beitragszahlung** hakt der Schatzmeister je Jahr ab, ob
+der Beitrag bezahlt ist (*Beitrag 2026 bezahlt*, *Beitrag 2027 bezahlt*, dazu
+die älteren Felder für 2025 und bis 2024). Die Häkchen stehen auch im Filter
+der Spielerliste. Sie dienen nur der Übersicht: Die Prüfungen bei
+Turnieranmeldungen und die SEPA-Lastschrift richten sich nach dem
+Beitragskonto, nicht nach diesen Häkchen.
+
 Untertabellen zu jedem Spieler:
 
 * **Hauptkonto**, **Beitragskonto**, **Nenngeldkonto** — drei getrennte

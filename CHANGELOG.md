@@ -1,5 +1,10 @@
 # Fernschach-Verwaltung Changelog
 
+## Version 2.18.0 (2026-12-15)
+
+* Add: Spielerfeld *Beitrag 2027 bezahlt* (`beitrag2027`) unter *Beitragszahlung*, wie *Beitrag 2026 bezahlt*; auch im Filter der Spielerliste
+* Hinweis zum Update: `contao:migrate` ergänzt `tl_fernschach_spieler` um die Spalte `beitrag2027`
+
 ## Version 2.17.0 (2026-12-15)
 
 * Add: **SEPA-Lastschrift auf mehrere Dateien aufteilen.** Neues Feld *Lastschriften je Datei* auf der Seite *SEPA-Lastschrift* (Vorgabe 20, 0 = alle in eine Datei). Ergeben sich mehrere Dateien, kommen sie zusammen als ZIP-Archiv; jede Datei ist ein vollständiger Auftrag mit eigener Kennung (`…-01`, `…-02`). Die Vorschau zeigt Anzahl und Summe je Datei und bei jedem Posten die Nummer seiner Datei

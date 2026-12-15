@@ -127,6 +127,7 @@ $GLOBALS['TL_LANG']['tl_fernschach_spieler']['beitragsschulden'] = array('Beitra
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['checkBeitrag'] = array('Beitrag ≤ 2024 bezahlt (entfällt bald)', 'Der Beitrag für ≤ 2024 wurde bezahlt.');
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['contribution_paid'] = array('Beitrag 2025 bezahlt (entfällt bald)', 'Der Beitrag für 2025 wurde bezahlt.');
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['beitrag2026'] = array('Beitrag 2026 bezahlt', 'Der Beitrag für 2026 wurde bezahlt.');
+$GLOBALS['TL_LANG']['tl_fernschach_spieler']['beitrag2027'] = array('Beitrag 2027 bezahlt', 'Der Beitrag für 2027 wurde bezahlt.');
 
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['sepaBeitrag_legend'] = 'SEPA-Mandat Beiträge';
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['sepaBeitrag'] = array('SEPA-Mandat Beitrag', 'Das SEPA-Mandat für den Beitragseinzug liegt vor.');
