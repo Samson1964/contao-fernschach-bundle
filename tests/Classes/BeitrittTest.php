@@ -62,7 +62,10 @@ class BeitrittTest extends TestCase
 			'elo'                 => '1850',
 			'dwz'                 => '',
 			'beitrittsmonat'      => array_key_first(Beitritt::monate(4, $intZeitpunkt)),
-			'beitrittszustimmung' => 'ja',
+			'beitrag'             => 'erwachsen',
+			'aufnahme'            => 'ja',
+			'lastschrift'         => 'ja',
+			'publikation'         => 'ja',
 			'datenschutz'         => 'ja',
 		);
 	}
@@ -138,9 +141,86 @@ class BeitrittTest extends TestCase
 			$this->assertArrayHasKey($strName, $arrFehler, $strName.' ist Pflicht und muss bemängelt werden.');
 		}
 
-		// Ohne die beiden Häkchen geht es nicht
-		$this->assertStringContainsString('Zustimmung', $arrFehler['beitrittszustimmung']);
-		$this->assertStringContainsString('Zustimmung', $arrFehler['datenschutz']);
+		// Ohne die vier Häkchen geht es nicht
+		foreach (array('aufnahme', 'lastschrift', 'publikation', 'datenschutz') as $strName)
+		{
+			$this->assertStringContainsString('Bestätigung', $arrFehler[$strName]);
+		}
+
+		// Die E-Mail-Adresse ist seit Etappe 3 Pflicht: Über sie laufen Mandat und Zugang
+		$this->assertArrayHasKey('email', $arrFehler);
+
+		// Die Felder für Minderjährige sind nur bei Minderjährigen Pflicht
+		$this->assertArrayNotHasKey('vertreter', $arrFehler);
+		$this->assertArrayNotHasKey('vertreterzustimmung', $arrFehler);
+	}
+
+	/**
+	 * Bei Minderjährigen verlangt das Formular Namen und Zustimmung des
+	 * gesetzlichen Vertreters; bei Volljährigen nicht.
+	 *
+	 * Stichtag ist der Tag des Absendens: Wer an diesem Tag 18 wird, ist volljährig.
+	 *
+	 * @return void
+	 */
+	public function testMinderjaehrigeBrauchenVertreter(): void
+	{
+		$intZeitpunkt = mktime(12, 0, 0, 5, 10, 2026);
+		$arrWerte = $this->erklaerung($intZeitpunkt);
+
+		$arrWerte['geburtstag'] = '11.05.2008';
+		$arrFehler = Beitritt::pruefe($arrWerte, $intZeitpunkt);
+		$this->assertArrayHasKey('vertreter', $arrFehler, 'Einen Tag vor dem 18. Geburtstag noch minderjährig.');
+		$this->assertArrayHasKey('vertreterzustimmung', $arrFehler);
+
+		$arrWerte['vertreter'] = 'Erika Mustermann';
+		$arrWerte['vertreterzustimmung'] = 'ja';
+		$this->assertSame(array(), Beitritt::pruefe($arrWerte, $intZeitpunkt));
+
+		$arrWerte = $this->erklaerung($intZeitpunkt);
+		$arrWerte['geburtstag'] = '10.05.2008';
+		$this->assertSame(array(), Beitritt::pruefe($arrWerte, $intZeitpunkt), 'Am 18. Geburtstag volljährig.');
+	}
+
+	/**
+	 * ICCF-ID und frühere Mitgliedsnummer nehmen nur Ziffern an. Die
+	 * Mitgliedsnummer landet nicht mehr in der Spalte memberId, sondern als
+	 * eigene Zeile im Fließtext — dort sucht sie Aufnahme::frueheMitglieder().
+	 *
+	 * @return void
+	 */
+	public function testNummernUndFruehereMitgliedschaft(): void
+	{
+		$intZeitpunkt = mktime(12, 0, 0, 5, 10, 2026);
+		$arrWerte = $this->erklaerung($intZeitpunkt);
+
+		$arrWerte['iccf'] = 'DE-123';
+		$this->assertArrayHasKey('iccf', Beitritt::pruefe($arrWerte, $intZeitpunkt));
+
+		$arrWerte['iccf'] = '123456';
+		$arrWerte['bdf_mitglied'] = 'Ja';
+		$arrWerte['mitgliedsnummer'] = '4711';
+		$this->assertSame(array(), Beitritt::pruefe($arrWerte, $intZeitpunkt));
+
+		$arrFelder = Beitritt::felder();
+		$this->assertArrayNotHasKey('spalte', $arrFelder['mitgliedsnummer'], 'Die Nummer vergibt der Vorstand, nicht das Formular.');
+		$this->assertSame('memberInternationalId', $arrFelder['iccf']['spalte']);
+		$this->assertStringContainsString("Frühere Mitgliedsnummer: 4711\n", Beitritt::infotext($arrWerte));
+	}
+
+	/**
+	 * Die Beiträge im Formular kommen aus den Einstellungen.
+	 *
+	 * @return void
+	 */
+	public function testBeitragAusDenEinstellungen(): void
+	{
+		$arrFelder = Beitritt::felder();
+
+		$this->assertSame(array('erwachsen', 'ermaessigt'), array_keys($arrFelder['beitrag']['optionen']));
+		$this->assertStringContainsString('25,00 Euro', $arrFelder['beitrag']['optionen']['erwachsen']);
+		$this->assertStringContainsString('12,50 Euro', $arrFelder['beitrag']['optionen']['ermaessigt']);
+		$this->assertStringContainsString('30.06.', $arrFelder['beitrag']['hinweis']);
 	}
 
 	/**
@@ -205,11 +285,13 @@ class BeitrittTest extends TestCase
 		$arrWerte['dwz'] = '1500';
 		$this->assertSame(array(), Beitritt::pruefe($arrWerte, $intZeitpunkt));
 
-		// Leer bleiben darf beides
+		// Leer bleiben dürfen die Wertungszahlen, die E-Mail-Adresse nicht mehr
 		$arrWerte['dwz'] = '';
 		$arrWerte['elo'] = '';
-		$arrWerte['email'] = '';
 		$this->assertSame(array(), Beitritt::pruefe($arrWerte, $intZeitpunkt));
+
+		$arrWerte['email'] = '';
+		$this->assertSame(array('email'), array_keys(Beitritt::pruefe($arrWerte, $intZeitpunkt)));
 	}
 
 	/**

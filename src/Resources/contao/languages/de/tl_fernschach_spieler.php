@@ -372,3 +372,10 @@ $GLOBALS['TL_LANG']['tl_fernschach_spieler']['antragStatus'] = array('Status des
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['antragDatum'] = array('Eingang des Antrags', 'Wird beim Absenden des Formulars gesetzt. Fehlt es, wenn ein Antrag von Hand auf „eingegangen“ gesetzt wird, gilt der heutige Tag.');
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['antragProtokoll'] = array('Protokoll', 'Jeder Statuswechsel und jede E-Mail zum Antrag mit Datum. Wird automatisch geführt.');
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['morgenmail'] = array('Morgen-E-Mail senden', 'Die Liste der offenen Anträge jetzt an die Empfänger aus den Einstellungen senden');
+
+// Etappe 3: Antrag auf Mitgliedschaft, Zustimmung und Aufnahme
+$GLOBALS['TL_LANG']['tl_fernschach_spieler']['antragBeitritt'] = array('Beitritt zum', 'Beginn der Mitgliedschaft, wie im Antrag gewählt (immer der Erste eines Monats). Danach richten sich Mitgliedschaft und Betrag der ersten Beitragsrechnung.');
+$GLOBALS['TL_LANG']['tl_fernschach_spieler']['antragBeitrag'] = array('Beitrag laut Antrag', 'Erwachsene oder Jugendliche und Auszubildende. Bei Beitritt nach dem 30. Juni gilt im ersten Jahr der halbe Beitrag.');
+$GLOBALS['TL_LANG']['tl_fernschach_spieler']['antragFrueher'] = array('Früheres Mitglied (Rückkehrer)', 'Vorschläge nach Name und Geburtsdatum, E-Mail-Adresse und angegebener Mitgliedsnummer. Ist hier jemand gewählt, wird der Antrag mit der zweiten Zustimmung in diesen Datensatz übernommen: alte Nummer, altes Konto, neues Mandat.');
+$GLOBALS['TL_LANG']['tl_fernschach_spieler']['antragVertreter'] = array('Gesetzlicher Vertreter', 'Nur bei Minderjährigen: Name des gesetzlichen Vertreters, der der Mitgliedschaft zugestimmt hat.');
+$GLOBALS['TL_LANG']['tl_fernschach_spieler']['antragAktionen'] = array('Stand des Antrags', '');

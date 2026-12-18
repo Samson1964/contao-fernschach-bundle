@@ -245,7 +245,9 @@ final class Versand
 	 * Sie enthält das Schreiben, wie es an den ersten offenen Empfänger ginge,
 	 * darüber einen Kasten mit dem Stand: Anzahl und Summe der Schreiben, mit
 	 * und ohne E-Mail-Adresse. So kann der Präsident die Zahlen mit der
-	 * Lastschriftdatei für die Bank vergleichen, bevor er freigibt.
+	 * Lastschriftdatei für die Bank vergleichen, bevor er freigibt. Automatische
+	 * Schreiben (Text 7, Wegbeschreibung ICCF) haben keine Empfängerliste; sie
+	 * zeigt die Test-E-Mail an einem erfundenen Mitglied (@see Empfaenger::muster()).
 	 *
 	 * @param array<string, mixed>             $arrVorlage Die Vorlage
 	 * @param array<int, array<string, mixed>> $arrListe   Ergebnis von Empfaenger::lies()
@@ -255,7 +257,7 @@ final class Versand
 	 */
 	public static function test(array $arrVorlage, array $arrListe, string $strAn): string
 	{
-		$arrBeispiel = self::beispiel($arrListe);
+		$arrBeispiel = self::beispiel($arrListe) ?? Empfaenger::muster($arrVorlage);
 
 		if (null === $arrBeispiel)
 		{
@@ -263,7 +265,9 @@ final class Versand
 		}
 
 		$arrNachricht = self::nachricht($arrVorlage, $arrBeispiel, self::einstellungen());
-		$strKasten = self::standKasten($arrVorlage, $arrListe, 'Test-E-Mail', 'Darunter das Schreiben, wie es an '.$arrBeispiel['name'].' ginge.');
+		$strKasten = Empfaenger::automatisch((string) $arrVorlage['regel'])
+			? '<div style="border:2px solid #b00000;padding:8px 12px;margin:0 0 16px 0;font-family:Arial,sans-serif;font-size:14px"><strong>Test-E-Mail – „'.htmlspecialchars(StringUtil::decodeEntities((string) $arrVorlage['name']), \ENT_QUOTES, 'UTF-8').'“</strong><br>Contao verschickt dieses Schreiben bei der Aufnahme automatisch. Darunter das Schreiben an einem erfundenen Mitglied.</div>'
+			: self::standKasten($arrVorlage, $arrListe, 'Test-E-Mail', 'Darunter das Schreiben, wie es an '.$arrBeispiel['name'].' ginge.');
 
 		return self::sende($arrVorlage, array
 		(

@@ -49,3 +49,10 @@ $GLOBALS['TL_LANG']['tl_settings']['fernschach_check_turnieranmeldung_options'] 
 	'2' => 'Saldo Beitragskonto >= 0 € ohne Berücksichtigung Januar (bei fehlendem SEPA-Mandat Beitrag)',
 	'3' => 'SEPA-Mandat Nenngeld muß vorhanden sein oder Nenngeld durch das Nenngeldkonto gedeckt (Einzel- und Mannschaftsturniere)',
 );
+
+// Etappe 3: Anträge auf Mitgliedschaft
+$GLOBALS['TL_LANG']['tl_settings']['fernschach_antrag_legend'] = 'Fernschach-Verwaltung: Anträge auf Mitgliedschaft';
+$GLOBALS['TL_LANG']['tl_settings']['fernschach_beitragErwachsene'] = array('Jahresbeitrag Erwachsene', 'In Euro wie im Brief, etwa „25,00“. Grundlage der ersten Beitragsrechnung neuer Mitglieder; bei Beitritt nach dem 30. Juni gilt die Hälfte. Leer = 25,00.');
+$GLOBALS['TL_LANG']['tl_settings']['fernschach_beitragErmaessigt'] = array('Jahresbeitrag Jugendliche und Auszubildende', 'In Euro, etwa „12,50“. Leer = 12,50.');
+$GLOBALS['TL_LANG']['tl_settings']['fernschach_mitgliedsnummer'] = array('Zuletzt vergebene Mitgliedsnummer', 'Wird bei jeder Zustimmung fortgeschrieben. Die nächste Nummer ist die größere von dieser und der höchsten im Bestand, plus eins; so kommt keine Nummer zweimal heraus, auch wenn ein Datensatz gelöscht wird. Gezählt werden nur reine Ziffern von 1 bis 89999.');
+$GLOBALS['TL_LANG']['tl_settings']['fernschach_zugangSeite'] = array('Seite zum Festlegen des Passworts', 'Seite mit dem Modul „Passwort vergessen“. Neue Mitglieder bekommen nach der Aufnahme einen Link dorthin, der 24 Stunden gilt.');

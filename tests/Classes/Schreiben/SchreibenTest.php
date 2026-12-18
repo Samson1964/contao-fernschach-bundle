@@ -279,6 +279,85 @@ class SchreibenTest extends TestCase
 	}
 
 	/**
+	 * Wer die erste Beitragsrechnung (Text 7) des Jahres schon bekommen hat,
+	 * bekommt nicht noch Text 1 oder 2 — es wäre dieselbe Rechnung ein zweites Mal.
+	 *
+	 * Ein schon verschicktes Schreiben derselben Vorlage geht vor: Es bleibt als
+	 * versendet stehen.
+	 *
+	 * @return void
+	 */
+	public function testErsteRechnungWirdUebersprungen(): void
+	{
+		$arrZeilen = array(self::spieler(1), self::spieler(2), self::spieler(3));
+		$arrRechnungen = array_fill_keys(range(1, 3), array('cent' => 1250, 'anzahl' => 1));
+		$arrListe = Empfaenger::einordnen($arrZeilen, $arrRechnungen, array(3 => true), Empfaenger::BEITRAG_OHNE, 2027, 0, array(2 => true, 3 => true));
+
+		self::assertSame(Empfaenger::OFFEN, $arrListe[0]['status']);
+		self::assertSame(Empfaenger::UEBERSPRUNGEN, $arrListe[1]['status']);
+		self::assertSame('hat die erste Beitragsrechnung 2027 (Text 7) schon bekommen', $arrListe[1]['grund']);
+		self::assertSame(Empfaenger::VERSENDET, $arrListe[2]['status']);
+	}
+
+	/**
+	 * Text 7 und die Wegbeschreibung ICCF verschickt Contao selbst; sie haben
+	 * keine Empfängerliste, aber ein erfundenes Beispiel für Vorschau und Test.
+	 *
+	 * @return void
+	 */
+	public function testAutomatischeSchreiben(): void
+	{
+		self::assertTrue(Empfaenger::automatisch(Empfaenger::ERSTE));
+		self::assertTrue(Empfaenger::automatisch(Empfaenger::ICCF));
+		self::assertFalse(Empfaenger::automatisch(Empfaenger::BEITRAG_SEPA));
+		self::assertArrayHasKey(Empfaenger::ERSTE, Empfaenger::REGELN);
+		self::assertSame(array(), Empfaenger::lies(array('regel' => Empfaenger::ERSTE, 'beitragsjahr' => 2027)));
+
+		self::assertNull(Empfaenger::muster(array('regel' => Empfaenger::BEITRAG_OHNE, 'beitragsjahr' => 2027)));
+
+		$arrMuster = Empfaenger::muster(array('regel' => Empfaenger::ERSTE, 'beitragsjahr' => 2027));
+		self::assertNotNull($arrMuster);
+		self::assertSame(1250, $arrMuster['beitragCent'], 'Beitritt zum 1. Juli: halber Beitrag.');
+		self::assertSame('B-2027-12345', $arrMuster['rechnung']['nummer']);
+		self::assertStringContainsString('erfunden', $arrMuster['name']);
+	}
+
+	/**
+	 * Rechnungsnummer, Rechnungs- und Beitrittsdatum für Text 7.
+	 *
+	 * Ohne Angaben zur Rechnung bildet Platzhalter die Nummer aus Jahr und
+	 * Mitgliedsnummer und das Beitrittsdatum aus dem Beginn der Mitgliedschaft.
+	 *
+	 * @return void
+	 */
+	public function testRechnungsangaben(): void
+	{
+		self::assertSame('B-2027-12345', Beitragsrechnung::nummer(2027, ' 12345 '));
+
+		$arrVorlage = array('beitragsjahr' => 2027, 'einzugsdatum' => 0);
+		$arrEintrag = array
+		(
+			'spieler'     => self::spieler(1, array('beginn' => 20270701)),
+			'beitragCent' => 1250,
+			'rechnung'    => array('nummer' => 'B-2027-90001', 'datum' => mktime(12, 0, 0, 6, 25, 2027), 'beitritt' => mktime(0, 0, 0, 7, 1, 2027)),
+		);
+		$arrWerte = Platzhalter::werte($arrEintrag, $arrVorlage, array());
+		self::assertSame('B-2027-90001', $arrWerte['rechnungsnummer']);
+		self::assertSame('25. Juni 2027', $arrWerte['rechnungsdatum']);
+		self::assertSame('1. Juli 2027', $arrWerte['beitrittsdatum']);
+
+		unset($arrEintrag['rechnung']);
+		$arrWerte = Platzhalter::werte($arrEintrag, $arrVorlage, array());
+		self::assertSame('B-2027-90001', $arrWerte['rechnungsnummer']);
+		self::assertSame('1. Juli 2027', $arrWerte['beitrittsdatum']);
+
+		foreach (array('rechnungsnummer', 'rechnungsdatum', 'beitrittsdatum') as $strName)
+		{
+			self::assertArrayHasKey($strName, Platzhalter::NAMEN);
+		}
+	}
+
+	/**
 	 * Baut einen erfundenen Spieler mit laufender Mitgliedschaft.
 	 *
 	 * @param int                  $intId      ID und Unterscheidungsmerkmal im Namen

@@ -23,7 +23,7 @@ Entwickelt für und im Einsatz beim [Deutschen Fernschachbund (BdF)](https://www
 * [Import und Export](#import-und-export)
 * [Serienmails](#serienmails)
 * [Serienschreiben zum Beitrag](#serienschreiben-zum-beitrag)
-* [Beitrittserklärung](#beitrittserklärung)
+* [Antrag auf Mitgliedschaft](#antrag-auf-mitgliedschaft)
 * [Datenbanktabellen](#datenbanktabellen)
 * [Umstieg von 1.9.x auf 2.0.0](#umstieg-von-19x-auf-200)
 * [Entwicklung](#entwicklung)
@@ -85,19 +85,26 @@ Alle Einstellungen stehen unter *System → Einstellungen* in der Legende
 
 | Einstellung | Bedeutung |
 | --- | --- |
-| Beitrittsformular | Contao-Formular, dessen Absendungen automatisch einen Spielerdatensatz anlegen — der alte Weg, siehe [Beitrittserklärung](#beitrittserklärung). Für neue Einrichtungen genügt das Frontend-Modul |
+| Beitrittsformular | Contao-Formular, dessen Absendungen automatisch einen Spielerdatensatz anlegen — der alte Weg, siehe [Antrag auf Mitgliedschaft](#antrag-auf-mitgliedschaft). Für neue Einrichtungen genügt das Frontend-Modul |
 | Globalen Reset-Buchungsdatensatz aktivieren | Schaltet die verbandsweiten Saldo-Resets ein. Ist die Option aus, werden vorhandene Reset-Buchungen beim Aufruf der Buchungen eines Spielers gelöscht |
 | Reset-Buchungsdatensätze | Beliebig viele Resets mit Nummer, Datum, Saldo und den betroffenen Konten (Haupt-, Beitrags-, Nenngeldkonto). Sie gelten für **alle** Spieler |
 | Standard-Mitgliedergruppe | Frontend-Mitgliedergruppe für **alle** Konten. Sie bleibt auch BdF-Mitgliedern erhalten. Leer lassen, wenn nicht gewünscht |
 | BdF-Mitgliedergruppe | Zusätzliche Frontend-Mitgliedergruppe für Konten mit BdF-Mitgliedschaft. Der Cronjob *Mitgliederprüfung* trägt sie automatisch ein und aus |
 | Serienmail-Verteiler | Newsletter-Archiv, dessen Empfängerliste für Serienmails benutzt wird |
 | E-Mail-Absender / E-Mail-Adresse | Absender aller automatisch verschickten E-Mails |
-| Name / E-Mail-Adresse Turnierdirektor | Empfänger der Mannschaftsmeldungen |
+| Name / E-Mail-Adresse Turnierdirektor | Empfänger der Mannschaftsmeldungen und der Nachrichten über neue Mitglieder und ihre erste Anmeldung |
 | Name / E-Mail-Adresse Schatzmeister | Empfänger der Nachricht über einen Todesfall und über jeden neuen Antrag auf Mitgliedschaft. Fehlt die Adresse, unterbleibt die Nachricht und es entsteht ein Eintrag im Systemprotokoll |
 | Morgen-E-Mail verschicken / Empfänger der Morgen-E-Mail | Schaltet die tägliche E-Mail mit den offenen Anträgen ein, siehe [Anträge verfolgen](#anträge-verfolgen-status-morgen-e-mail-und-hinweis). Empfänger sind Präsident und Turnierdirektor, mehrere Adressen durch Komma getrennt |
 | Absenderblock der Serienschreiben | Text für den Platzhalter `##absenderblock##` unter den [Serienschreiben](#serienschreiben-zum-beitrag): Name, Funktion, Anschrift, Telefon, E-Mail, Webseite, Vereinsregister — je Angabe eine Zeile |
 | Hinweis Kontoauszug | Text, der im Frontend statt des Kontoauszugs erscheint, wenn der angemeldete Benutzer kein BdF-Mitglied ist |
 | Prüfungen bei Turnieranmeldungen | Welche Voraussetzungen eine Anmeldung oder Bewerbung erfüllen muss (siehe unten). Ohne Auswahl gelten alle Prüfungen |
+
+In der eigenen Legende **Fernschach-Verwaltung: Anträge auf Mitgliedschaft**
+stehen die Jahresbeiträge für Erwachsene und für Jugendliche und Auszubildende
+(Grundlage der ersten Beitragsrechnung, leer = 25,00 und 12,50 Euro), die
+zuletzt vergebene Mitgliedsnummer und die Seite mit dem Modul *Passwort
+vergessen*, auf die der Link in der Zugangsmail neuer Mitglieder führt — siehe
+[Antrag auf Mitgliedschaft](#antrag-auf-mitgliedschaft).
 
 In der eigenen Legende **Fernschach-Verwaltung: SEPA-Lastschrift** stehen
 Kontoinhaber, Gläubiger-ID, IBAN und BIC des Vereinskontos für die
@@ -277,7 +284,7 @@ Verweise auf Quelltext führen auf GitHub.
 | Titel und Normen ausgeben | Titel und Normen eines wählbaren Zeitraums |
 | Glückwunschliste Titel und Normen | Wie oben, zusätzlich auf eine Höchstzahl begrenzt |
 | Kontoauszug BdF-Mitglied | Buchungen und Kontostand des angemeldeten Mitglieds |
-| Beitrittserklärung | Aufnahmeantrag für neue Mitglieder (siehe [Beitrittserklärung](#beitrittserklärung)) |
+| Beitrittserklärung | Antrag auf Mitgliedschaft für neue Mitglieder (siehe [Antrag auf Mitgliedschaft](#antrag-auf-mitgliedschaft)) |
 
 ### Meldeformular Spieler-Turnieranmeldung
 
@@ -465,7 +472,8 @@ Benutzergruppen gepflegt werden.
 **Spieler-Rechte** (`fernschach_spieler`): Anlegen, Importieren, Exportieren,
 Mehrfachbearbeitung, SEPA-Lastschrift erzeugen, Serienschreiben versenden, Bearbeiten, Kopieren, Löschen,
 Buchungen anzeigen, Veröffentlichen-Status setzen, Infobox anzeigen,
-Fertig-Status setzen.
+Fertig-Status setzen, Anträge auf Mitgliedschaft entscheiden (zustimmen,
+aufnehmen).
 
 **Buchungen-Rechte** (`fernschach_konto`): Importieren, Anlegen, Bearbeiten,
 Löschen, Kopieren, Veröffentlichen-Status setzen, Infobox anzeigen,
@@ -487,7 +495,7 @@ der Contao-Cron eingerichtet ist.
 | Mitgliedschaftsende | täglich | Beendet zum Vortag ausgelaufene Mitgliedschaften |
 | Streichung | täglich | Hält Streichungsdatum und Mitgliedschaftsende widerspruchsfrei |
 | Todesfallprüfung | täglich | Beendet die Mitgliedschaft Verstorbener mit dem Todestag und meldet Todesvermerke ohne Todestag |
-| Morgen-E-Mail | täglich ab 8 Uhr (`0 8 * * *`) | Schickt die offenen Anträge auf Mitgliedschaft an die Empfänger aus den Einstellungen, nur wenn etwas offen ist und das Häkchen *Morgen-E-Mail verschicken* gesetzt ist |
+| Morgen-E-Mail | täglich ab 8 Uhr (`0 8 * * *`) | Meldet dem Turnierdirektor, welches neue Mitglied sich zum ersten Mal angemeldet hat. Schickt dann die offenen Anträge auf Mitgliedschaft an die Empfänger aus den Einstellungen, nur wenn etwas offen ist und das Häkchen *Morgen-E-Mail verschicken* gesetzt ist |
 
 Pünktlich zur angegebenen Zeit laufen die Aufträge nur, wenn auf dem Server ein
 Zeitplan `contao:cron` jede Minute aufruft. Ohne ihn stößt der nächste
@@ -602,6 +610,12 @@ ergibt sich aus der Beitragsrechnung des Jahres im Beitragskonto. Die Texte
 stehen als Vorlagen in der Datenbank, mit Platzhaltern wie `##anrede##`,
 `##beitrag##` und `##mandatsreferenz##`.
 
+Zwei weitere Vorlagen verschickt Contao bei der Aufnahme eines neuen Mitglieds
+selbst: **Text 7**, die erste Beitragsrechnung mit `##rechnungsnummer##`,
+`##rechnungsdatum##` und `##beitrittsdatum##`, und die **Wegbeschreibung ICCF**
+für neue Mitglieder ohne ICCF-ID. Wer Text 7 bekommen hat, wird von Text 1
+und 2 desselben Jahres übersprungen.
+
 Versendet wird erst nach einer Test-E-Mail mit Anzahl und Summe, jedes
 Schreiben einzeln und in Paketen; niemand bekommt eines doppelt. Jedes Schreiben
 steht danach in den E-Mails des Spielers. Zum Schluss kommt ein Bericht mit den
@@ -610,52 +624,80 @@ die es auch als Excel-Datei gibt.
 
 Ablauf, Platzhalter und Regeln: [docs/SERIENSCHREIBEN.md](docs/SERIENSCHREIBEN.md).
 
-## Beitrittserklärung
+## Antrag auf Mitgliedschaft
 
-Das Frontend-Modul **Beitrittserklärung** nimmt Aufnahmeanträge entgegen: Es
-bringt die neunzehn Felder, ihre Prüfung, eine Sicherheitsfrage und das
-Aussehen selbst mit. Aus jeder Absendung entsteht ein veröffentlichter
-Spielerdatensatz — noch keine Mitgliedschaft, die trägt die Geschäftsstelle
-ein. Anschließend geht eine Nachricht an den Schatzmeister (mit allen Angaben,
-einem Link auf den Datensatz und einem Hinweis auf gleichnamige Datensätze mit
-demselben Geburtsdatum) und, sofern angegeben, eine Bestätigung an den
-Antragsteller.
+Das Frontend-Modul **Beitrittserklärung** nimmt Anträge auf Mitgliedschaft
+entgegen: Es bringt Felder, Prüfung, eine Sicherheitsfrage und das Aussehen
+selbst mit — mit E-Mail als Pflichtfeld, ICCF-ID, Beitragsart (Beträge aus den
+Einstellungen), gesetzlichem Vertreter bei Minderjährigen und vier Häkchen.
+Aus jeder Absendung entsteht ein **unveröffentlichter Spielerdatensatz ohne
+Mitgliedsnummer**. Anschließend geht eine Nachricht an den Schatzmeister (mit
+Hinweis auf Datensätze mit gleichem Namen und Geburtsdatum oder gleicher
+E-Mail-Adresse) und eine Bestätigung an den Antragsteller.
 
-Empfänger und Absender stehen in *System → Einstellungen*. Einzelheiten in
+Danach führt das Bundle durch die Aufnahme:
+
+1. **Zwei Vorstandsmitglieder stimmen zu**, je mit einem Klick am Spieler
+   (Satzung § 8). Mit der zweiten Zustimmung vergibt das Bundle die
+   **Mitgliedsnummer**: die höchste im Bestand (reine Ziffern bis 89999) plus
+   eins, abgesichert durch einen Zähler in den Einstellungen.
+2. **Rückkehrer** behalten Nummer und Beitragskonto: Ist im Antrag ein
+   früheres Mitglied gewählt (das Bundle schlägt passende vor), wird der Antrag
+   mit der zweiten Zustimmung in dessen Datensatz übernommen; das alte
+   SEPA-Mandat erlischt.
+3. Liegt das unterschriebene **SEPA-Mandat** vor, nimmt ein Klick auf
+   **Mandat liegt vor – aufnehmen** das Mitglied auf: Mitgliedschaft ab dem
+   Beitrittsdatum, **erste Beitragsrechnung** (bei Beitritt nach dem 30. Juni
+   der halbe Beitrag), Mandat eingeschaltet, veröffentlicht.
+4. Automatisch gehen hinaus: **Text 7** (erste Beitragsrechnung), die
+   **Wegbeschreibung ICCF** (ohne ICCF-ID), der **Zugang zum internen Bereich**
+   mit einem 24 Stunden gültigen Link zum Festlegen des Passworts und eine
+   **Nachricht an den Turnierdirektor**. Jede dieser E-Mails lässt sich am
+   Mitglied nachholen.
+5. Meldet sich das neue Mitglied zum ersten Mal an, erfährt der
+   Turnierdirektor, dass es jetzt Turniere spielen kann.
+
+Zustimmen und aufnehmen dürfen Administratoren und Benutzer mit dem Recht
+**Anträge auf Mitgliedschaft entscheiden**. Nichts lässt sich doppelt
+auslösen. Einzelheiten in
 [docs/BEITRITTSERKLAERUNG.md](docs/BEITRITTSERKLAERUNG.md).
 
 ### Anträge verfolgen: Status, Morgen-E-Mail und Hinweis
 
-Jeder Antrag bekommt am Spieler den Status **Antrag eingegangen**, das
-Eingangsdatum und ein Protokoll (Abschnitt *Antrag auf Mitgliedschaft*).
-Solange der Status „eingegangen“ ist, gilt der Antrag als offen. Offene
+Jeder Antrag bekommt am Spieler einen Status, das Eingangsdatum und ein
+Protokoll (Abschnitt *Antrag auf Mitgliedschaft*). Offen sind die Status
+**Antrag eingegangen** und **Vorstand hat zugestimmt (Mandat fehlt)**. Offene
 Anträge erscheinen
 
 * jeden Morgen ab 8 Uhr in einer **E-Mail an Präsident und Turnierdirektor**,
-  aber nur, wenn überhaupt etwas offen ist. Darin stehen nur Name, Eingang und
-  Link, keine Bank- oder Geburtsdaten. Neue Anträge (jünger als 24 Stunden)
-  sind als neu markiert, Anträge, die länger als drei Tage offen sind, rot;
+  aber nur, wenn überhaupt etwas offen ist. Darin stehen nur Name, Eingang,
+  was fehlt („Zustimmung fehlt (1 von 2)“, „SEPA-Mandat fehlt“) und ein Link,
+  keine Bank- oder Geburtsdaten. Neue Anträge (jünger als 24 Stunden) sind als
+  neu markiert, Anträge, die länger als drei Tage offen sind, rot;
 * nach dem Anmelden als **Hinweis auf der Startseite des Backends**, mit
   Links auf die Anträge. Sind Anträge länger als drei Tage offen, ist der
   Hinweis rot, und Contao 5 zählt ihn im Glockensymbol der Kopfzeile mit.
 
-Erledigt ist ein Antrag, sobald der Status auf **Aufgenommen** oder
-**Abgelehnt** steht. Jeder Statuswechsel und jede E-Mail zum Antrag landet
-mit Datum im Protokoll. Die Morgen-E-Mail lässt sich in den Einstellungen
-abschalten und in der Spielerliste über **Morgen-E-Mail senden** jederzeit
-von Hand auslösen. Mehr dazu in
+Erledigt ist ein Antrag mit **Aufgenommen**, **Abgelehnt** (von Hand) oder
+**In früheren Datensatz übernommen** (Rückkehrer). Jeder Statuswechsel und
+jede E-Mail zum Antrag landet mit Datum im Protokoll. Die Morgen-E-Mail lässt
+sich in den Einstellungen abschalten und in der Spielerliste über
+**Morgen-E-Mail senden** jederzeit von Hand auslösen. Mehr dazu in
 [docs/BEITRITTSERKLAERUNG.md](docs/BEITRITTSERKLAERUNG.md#status-protokoll-und-morgen-e-mail).
 
 ### Der alte Weg über ein Contao-Formular
 
 Wird in den Einstellungen ein Contao-Formular als Beitrittsformular hinterlegt,
 legt jede Absendung dieses Formulars weiterhin automatisch einen
-veröffentlichten Spielerdatensatz an. Ausgewertet werden die Formularfelder
-`nachname`, `vorname`, `strasse`, `plz`, `ort`, `telefon`, `email` und
-`mitgliedsnummer`; alle weiteren bekannten Felder — `geburtstag`, `staat`,
-`bdf_mitglied`, `fernschach_erfolge`, `nahschach_erfolge`, `elo`, `dwz`,
-`beitrittsmonat`, `beitrittszustimmung` — sammelt die Erweiterung als Fließtext
-im Feld *Informationen zum Beitritt*.
+Spielerdatensatz an — seit Version 2.22.0 unveröffentlicht und ohne
+Mitgliedsnummer, wie beim Frontend-Modul. Ausgewertet werden die Formularfelder
+`nachname`, `vorname`, `strasse`, `plz`, `ort`, `telefon` und `email`; alle
+weiteren bekannten Felder — `geburtstag`, `staat`, `bdf_mitglied`,
+`fernschach_erfolge`, `nahschach_erfolge`, `elo`, `dwz`, `beitrittsmonat`,
+`beitrittszustimmung` und `mitgliedsnummer` (als „Frühere Mitgliedsnummer“) —
+sammelt die Erweiterung als Fließtext im Feld *Informationen zum Beitritt*.
+Beitrittsdatum und Beitragsart kennt dieser Weg nicht; sie sind vor der
+Aufnahme von Hand einzutragen.
 
 Der Weg bleibt bestehen, ist aber für neue Einrichtungen nicht mehr zu
 empfehlen: Er verlangt, das Formular mit genau den richtigen Feldnamen
@@ -738,7 +780,7 @@ Sprungmarke in allen Dokumenten.
 * [Anmeldungen zu Einzelturnieren](docs/TURNIERANMELDUNGEN_EINZEL.md)
 * [Anmeldungen zu Mannschaftsturnieren](docs/TURNIERANMELDUNGEN_MANNSCHAFT.md)
 * [Meldungen zuweisen](docs/MELDUNGEN_ZUWEISEN.md)
-* [Beitrittserklärung](docs/BEITRITTSERKLAERUNG.md)
+* [Antrag auf Mitgliedschaft](docs/BEITRITTSERKLAERUNG.md)
 * [SEPA-Lastschrift Beitrag und Nenngeld](docs/SEPA_LASTSCHRIFT.md)
 * [Serienschreiben zum Beitrag](docs/SERIENSCHREIBEN.md)
 * [Wartungsarbeiten](docs/WARTUNG.md)

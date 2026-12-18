@@ -8,6 +8,13 @@ per E-Mail:
 * **Text 2** an alle Mitglieder **ohne** SEPA-Mandat — Zahlungsaufforderung,
   auf Wunsch mit dem Lastschriftmandat als PDF im Anhang.
 
+Dazu zwei Schreiben, die Contao bei der Aufnahme eines neuen Mitglieds selbst
+verschickt (seit Version 2.22.0):
+
+* **Text 7** — die erste Beitragsrechnung mit Rechnungsnummer, Rechnungs- und
+  Beitrittsdatum.
+* **Wegbeschreibung ICCF** — an neue Mitglieder ohne ICCF-ID.
+
 Die Texte selbst stehen nicht im Bundle, sondern als **Vorlagen** in der
 Datenbank. Wer sie pflegt, braucht keine neue Version der Erweiterung.
 
@@ -24,6 +31,7 @@ Seit Version 2.20.0.
 * [Test-E-Mail und Freigabe](#test-e-mail-und-freigabe)
 * [Versand](#versand)
 * [Bericht und Postliste](#bericht-und-postliste)
+* [Automatische Schreiben bei der Aufnahme](#automatische-schreiben-bei-der-aufnahme)
 * [Rechte](#rechte)
 
 ## Grundlage: die Beitragsrechnung
@@ -102,7 +110,7 @@ Schreiben schon verschickt sind.
 | Feld | Bedeutung |
 | --- | --- |
 | Bezeichnung | Nur für die Liste, etwa „Text 1: Beitrag 2027 wird eingezogen“ |
-| Empfänger | *Beitrag mit SEPA-Mandat (Text 1)* oder *Beitrag ohne SEPA-Mandat (Text 2)* |
+| Empfänger | *Beitrag mit SEPA-Mandat (Text 1)*, *Beitrag ohne SEPA-Mandat (Text 2)*, *Erste Beitragsrechnung (Text 7)* oder *Wegbeschreibung ICCF* — die beiden letzten siehe [unten](#automatische-schreiben-bei-der-aufnahme) |
 | Beitragsjahr | Jahr der Beitragsrechnung; im Dezember wird das Folgejahr vorgeschlagen |
 | Einzugsdatum | Für `##einzugsdatum##`, und Stichtag für die Prüfung des Beitragskontos bei Text 1 |
 | Betreff | Mit Platzhaltern |
@@ -129,6 +137,9 @@ In Betreff und Text, in der Form `##name##`:
 | `##einzugsdatum##` | Einzugsdatum der Vorlage, etwa „31. Januar 2027“ |
 | `##glaeubiger_id##` | Gläubiger-ID aus den Einstellungen |
 | `##absenderblock##` | Absenderblock aus den Einstellungen, mit Zeilenumbrüchen |
+| `##rechnungsnummer##` | Rechnungsnummer aus Beitragsjahr und Mitgliedsnummer, etwa „B-2027-12345“ |
+| `##rechnungsdatum##` | Bei Text 7 der Tag der Aufnahme, sonst der Tag des Versands, etwa „18. Dezember 2026“ |
+| `##beitrittsdatum##` | Beginn der Mitgliedschaft, etwa „1. Juli 2027“ |
 
 Werte aus den Spielerdaten werden vor dem Einsetzen maskiert: Ein `&` oder `<`
 im Namen zerstört das HTML nicht, und aus geschweiften Klammern wird kein
@@ -150,7 +161,7 @@ einem Zustand:
 | verschickt | Hat es schon bekommen; bekommt es kein zweites Mal |
 | gescheitert | Der Versand an seine Adresse schlug fehl; der Grund steht in seinen E-Mails |
 | ohne E-Mail-Adresse | Weder E-Mail 1 noch E-Mail 2 ist eine gültige Adresse — kommt auf die Postliste |
-| übersprungen | Bekommt nichts, mit Grund: verstorben, archiviert, beitragsfrei (Gönner, Ehrenmitglied, Ehrenpräsident) und trotzdem eine Rechnung, keine Mitgliedschaft im Beitragsjahr |
+| übersprungen | Bekommt nichts, mit Grund: verstorben, archiviert, beitragsfrei (Gönner, Ehrenmitglied, Ehrenpräsident) und trotzdem eine Rechnung, keine Mitgliedschaft im Beitragsjahr, oder die erste Beitragsrechnung (Text 7) für dieses Jahr schon bekommen — es wäre dieselbe Rechnung ein zweites Mal |
 
 Bei **Text 1** nennt die Versandseite außerdem, was die Lastschrift verhindern
 oder verändern würde: keine gültige Mitgliedsnummer (also keine
@@ -203,6 +214,35 @@ Der Versand steht außerdem im Systemprotokoll.
 **Postliste als Excel** lädt dieselbe Liste als Tabelle herunter
 (Nachname, Vorname, Straße, Adresszusatz, PLZ, Ort, Mitgliedsnummer, Beitrag,
 SEPA-Mandat) — für den Briefversand.
+
+## Automatische Schreiben bei der Aufnahme
+
+Zwei Empfängerregeln haben keine Empfängerliste und keinen Serienversand:
+Contao verschickt sie je an ein Mitglied, sobald es über *Mandat liegt vor –
+aufnehmen* aufgenommen wird (siehe
+[BEITRITTSERKLAERUNG.md](BEITRITTSERKLAERUNG.md#aufnahme)).
+
+| Regel | Welche Vorlage | Wann |
+| --- | --- | --- |
+| Erste Beitragsrechnung (Text 7) | die neueste mit dem **Beitragsjahr des Beitritts** | bei jeder Aufnahme |
+| Wegbeschreibung ICCF | die neueste, Beitragsjahr egal | bei der Aufnahme, wenn keine ICCF-ID eingetragen ist |
+
+Für Text 7 also je Jahr eine Vorlage anlegen — wer im Dezember für den Januar
+aufgenommen wird, bekommt die des neuen Jahres. Text 7 kennt dieselben
+Platzhalter wie Text 1 und 2; `##beitrag##` ist der Betrag der ersten
+Beitragsrechnung, also im zweiten Halbjahr der halbe.
+
+Auch hier gilt: **Erst nach der Test-E-Mail** verschickt Contao das Schreiben,
+und jede Änderung der Vorlage verlangt eine neue. Die Versandseite zeigt statt
+der Empfängerliste nur Freigabe und Test; Vorschau und Test-E-Mail zeigen das
+Schreiben an einem erfundenen Mitglied (Beitritt zum 1. Juli, halber Beitrag).
+Fehlt die Freigabe bei einer Aufnahme, sagt die Meldung das; nachgeholt wird
+am Mitglied über *Erste Beitragsrechnung (Text 7) senden* bzw.
+*Wegbeschreibung ICCF senden*.
+
+Was verschickt wurde, steht wie bei Text 1 und 2 in den E-Mails des Mitglieds
+und zusätzlich im Protokoll seines Antrags. Wer Text 7 für ein Jahr bekommen
+hat, wird von Text 1 und 2 desselben Jahres übersprungen.
 
 ## Rechte
 

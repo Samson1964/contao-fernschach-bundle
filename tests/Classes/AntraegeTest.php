@@ -128,11 +128,11 @@ class AntraegeTest extends TestCase
 
 		$this->assertSame('BdF-Verwaltung: 2 offene Anträge auf Mitgliedschaft, davon 1 neu und 1 länger als 3 Tage offen', $arrMail['betreff']);
 
-		$this->assertStringContainsString('<b>Muster, Erika</b>, eingegangen am 18.12.2026, neu', $arrMail['html']);
+		$this->assertStringContainsString('<b>Muster, Erika</b>, eingegangen am 18.12.2026, Zustimmung fehlt (0 von 2), neu', $arrMail['html']);
 		$this->assertStringContainsString('href="https://beispiel.test/contao?do=fernschach-spieler&amp;act=edit&amp;id=7"', $arrMail['html']);
-		$this->assertStringContainsString('<li style="color:#b00000"><b>Beispiel, Erika</b>, <b>eingegangen am 14.12.2026, seit 4 Tagen offen</b>', $arrMail['html']);
+		$this->assertStringContainsString('<li style="color:#b00000"><b>Beispiel, Erika</b>, <b>eingegangen am 14.12.2026, Zustimmung fehlt (0 von 2), seit 4 Tagen offen</b>', $arrMail['html']);
 
-		$this->assertStringContainsString("- Beispiel, Erika, eingegangen am 14.12.2026, seit 4 Tagen offen\n  https://beispiel.test/contao?do=fernschach-spieler&act=edit&id=8\n", $arrMail['text']);
+		$this->assertStringContainsString("- Beispiel, Erika, eingegangen am 14.12.2026, Zustimmung fehlt (0 von 2), seit 4 Tagen offen\n  https://beispiel.test/contao?do=fernschach-spieler&act=edit&id=8\n", $arrMail['text']);
 		$this->assertStringContainsString('Auf diese E-Mail muss niemand antworten.', $arrMail['text']);
 	}
 
@@ -163,6 +163,6 @@ class AntraegeTest extends TestCase
 		$this->assertSame('kein Antrag', Antraege::statusname(''));
 		$this->assertSame('Antrag eingegangen', Antraege::statusname(Antraege::EINGEGANGEN));
 		$this->assertSame('irgendwas', Antraege::statusname('irgendwas'));
-		$this->assertSame(array('eingegangen', 'aufgenommen', 'abgelehnt'), array_keys(Antraege::STATUS));
+		$this->assertSame(array('eingegangen', 'zugestimmt', 'aufgenommen', 'abgelehnt', 'uebernommen'), array_keys(Antraege::STATUS));
 	}
 }

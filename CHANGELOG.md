@@ -1,5 +1,25 @@
 # Fernschach-Verwaltung Changelog
 
+## Version 2.22.0 (2026-12-18)
+
+Etappe 3 des Mitgliederablaufs: vom Antrag bis zum spielberechtigten Mitglied.
+
+* Add: **Zustimmung des Vorstands per Klick** (Satzung § 8). Am Spieler zeigt der Kasten *Stand des Antrags* Zustimmungen, Mitgliedsnummer und den nächsten Schritt; zwei Vorstandsmitglieder stimmen je mit **Antrag zustimmen** zu. Zweimal zustimmen geht nicht, gleichzeitige Zustimmungen warten aufeinander
+* Add: **Mitgliedsnummer** mit der zweiten Zustimmung: höchste Nummer im Bestand (reine Ziffern von 1 bis 89999) plus eins, abgesichert durch die zuletzt vergebene Nummer in den Einstellungen — eine gelöschte Nummer kommt nicht zweimal heraus
+* Add: **Rückkehrer** behalten Nummer und Beitragskonto. Das neue Feld *Früheres Mitglied* schlägt passende Datensätze vor (Name und Geburtsdatum, E-Mail-Adresse, angegebene Nummer) und zeigt deren Beitragskonto; mit der zweiten Zustimmung wird der Antrag in den alten Datensatz übernommen, das alte SEPA-Mandat erlischt, der Antrag wird archiviert (Status *In früheren Datensatz übernommen*)
+* Add: **Mandat liegt vor – aufnehmen**: Mitgliedschaft ab Beitrittsdatum, erste Beitragsrechnung „Beitragsrechnung JJJJ“ (Rechnungsnummer `B-JJJJ-Mitgliedsnummer`, bei Beitritt nach dem 30. Juni der halbe Beitrag), Mandat eingeschaltet, veröffentlicht. Fehlt etwas (Kontoinhaber, gültige IBAN, Datum der Unterschrift), nennt die Meldung es; nichts entsteht doppelt
+* Add: Nach der Aufnahme gehen automatisch **Text 7** (erste Beitragsrechnung), die **Wegbeschreibung ICCF** (nur ohne ICCF-ID), der **Zugang zum internen Bereich** (Frontend-Mitglied mit der Mitgliedsnummer als Benutzername und ein 24 Stunden gültiger Link zum Festlegen des Passworts, nie ein Passwort) und eine **Nachricht an den Turnierdirektor** hinaus. Jede lässt sich am Mitglied nachholen
+* Add: Der tägliche Cronjob meldet dem Turnierdirektor die **erste Anmeldung** eines neuen Mitglieds („kann jetzt Turniere spielen“), einmal je Mitglied
+* Add: Serienschreiben: Empfängerregeln **Erste Beitragsrechnung (Text 7)** und **Wegbeschreibung ICCF** ohne Serienversand; Vorschau und Test-E-Mail an einem erfundenen Mitglied. Neue Platzhalter `##rechnungsnummer##`, `##rechnungsdatum##`, `##beitrittsdatum##`. Text 1 und 2 überspringen, wer Text 7 für das Jahr schon bekommen hat
+* Add: Neuer Status **Vorstand hat zugestimmt (Mandat fehlt)**; er zählt als offen. Die Morgen-E-Mail nennt je Antrag, was fehlt („Zustimmung fehlt (1 von 2)“, „SEPA-Mandat fehlt“); bei diesem Status sind *Bankverbindung* und *SEPA-Mandat Beitrag* gleich aufgeklappt
+* Add: Neues Spieler-Recht **Datensatz: Anträge auf Mitgliedschaft entscheiden (zustimmen, aufnehmen)**
+* Add: Einstellungen, Legende *Anträge auf Mitgliedschaft*: Jahresbeiträge Erwachsene und Jugendliche/Auszubildende (leer = 25,00 und 12,50 Euro), zuletzt vergebene Mitgliedsnummer, Seite zum Festlegen des Passworts
+* Change: **Antragsformular** nach den Vorgaben des Präsidenten: „Antrag auf Mitgliedschaft“, E-Mail ist Pflicht, ICCF-ID, Beitragsart mit Beträgen aus den Einstellungen, gesetzlicher Vertreter und seine Zustimmung bei Minderjährigen (nur dann sichtbar und Pflicht), vier Häkchen statt zwei, neuer Dank- und Bestätigungstext. Der Beitrittsmonat steht jetzt auch als Datum am Antrag
+* Change: Neue Anträge werden **unveröffentlicht und ohne Mitgliedsnummer** angelegt, auch über den alten Weg per Contao-Formular. Eine angegebene frühere Nummer steht als Zeile „Frühere Mitgliedsnummer“ im Fließtext statt in `memberId`; veröffentlicht wird erst bei der Aufnahme
+* Change: Die Suche nach Doppelgängern beim Absenden findet auch dieselbe E-Mail-Adresse
+* Change: Fließtext und Nachricht an den Schatzmeister zeigen kurze Bezeichnungen für die Häkchen und Auswahlfelder im Klartext („Jugendliche und Auszubildende: 12,50 Euro im Jahr“ statt „ermaessigt“)
+* Fix: Formulare des Bundles waren bei dunkel eingestelltem Betriebssystem auf hellen Websites kaum lesbar (helle Schrift auf weißem Grund). Sie bringen jetzt ihren eigenen Hintergrund mit, im dunklen Erscheinungsbild als dunkler Kasten
+
 ## Version 2.21.0 (2026-12-18)
 
 * Add: **Die Dokumentation im Backend zeigt jetzt die vollständige Dokumentation**: Überblick (README), alle Anleitungen aus `docs/` und das Änderungsprotokoll, mit einer Übersicht zum Wechseln und einem Verweis auf dieselbe Seite auf GitHub. Es sind dieselben Dateien wie auf GitHub, in der Fassung der installierten Version; Querverweise und Sprungmarken funktionieren im Backend. Bisher stand dort nur ein Hinweis auf GitHub und ein veralteter Abschnitt über Serienmails

@@ -7,6 +7,7 @@ namespace Schachbulle\ContaoFernschachBundle\Cron;
 use Contao\Config;
 use Contao\CoreBundle\Framework\ContaoFramework;
 use Schachbulle\ContaoFernschachBundle\Classes\Antraege;
+use Schachbulle\ContaoFernschachBundle\Classes\Aufnahme;
 
 /**
  * Verschickt jeden Morgen um 8 Uhr die Liste der offenen Anträge.
@@ -40,6 +41,9 @@ class Morgenmail
 	 * Ohne ihn stößt der erste Seitenaufruf nach 8 Uhr den Versand an; ein
 	 * verpasster Termin wird also nachgeholt, aber nicht doppelt.
 	 *
+	 * Vorher meldet er dem Turnierdirektor, welches neue Mitglied seinen Zugang
+	 * zum ersten Mal genutzt hat (@see Aufnahme::zugaengePruefen()).
+	 *
 	 * Abgeschaltet ist der Versand, solange in den Einstellungen das Häkchen
 	 * „Morgen-E-Mail verschicken“ fehlt. Von Hand lässt er sich trotzdem
 	 * jederzeit über die Spielerliste auslösen.
@@ -50,6 +54,10 @@ class Morgenmail
 	{
 		// Ohne initialisiertes Framework gibt es keine Contao-Datenbankverbindung.
 		$this->framework->initialize();
+
+		// Erste Anmeldung neuer Mitglieder an den Turnierdirektor melden (Etappe 3);
+		// unabhängig von der Morgen-E-Mail, damit die Meldung nicht ausbleibt
+		Aufnahme::zugaengePruefen();
 
 		if (!Config::get('fernschach_morgenmail'))
 		{

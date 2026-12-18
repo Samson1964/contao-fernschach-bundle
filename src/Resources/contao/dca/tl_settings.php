@@ -20,6 +20,7 @@ use Contao\Backend;
 $GLOBALS['TL_DCA']['tl_settings']['palettes']['__selector__'][] = 'fernschach_resetActive';
 $GLOBALS['TL_DCA']['tl_settings']['palettes']['__selector__'][] = 'fernschach_morgenmail';
 $GLOBALS['TL_DCA']['tl_settings']['palettes']['default'] .= ';{fernschach_legend:hide},fernschach_beitrittsformular,fernschach_resetActive,fernschach_memberDefault,fernschach_memberFernschach,fernschach_newsletter,fernschach_emailVon,fernschach_emailAdresse,fernschach_turnierdirektorName,fernschach_turnierdirektorEmail,fernschach_schatzmeisterName,fernschach_schatzmeisterEmail,fernschach_morgenmail,fernschach_absenderblock,fernschach_hinweis_kontoauszug,fernschach_check_turnieranmeldung';
+$GLOBALS['TL_DCA']['tl_settings']['palettes']['default'] .= ';{fernschach_antrag_legend:hide},fernschach_beitragErwachsene,fernschach_beitragErmaessigt,fernschach_mitgliedsnummer,fernschach_zugangSeite';
 $GLOBALS['TL_DCA']['tl_settings']['palettes']['default'] .= ';{fernschach_sepa_legend:hide},fernschach_sepa_name,fernschach_sepa_glaeubigerId,fernschach_sepa_iban,fernschach_sepa_bic';
 $GLOBALS['TL_DCA']['tl_settings']['subpalettes']['fernschach_resetActive'] = 'fernschach_resetRecords';
 $GLOBALS['TL_DCA']['tl_settings']['subpalettes']['fernschach_morgenmail'] = 'fernschach_morgenmailEmpfaenger';
@@ -482,3 +483,34 @@ class tl_settings_fernschach extends Backend
 		return $temp;
 	}
 }
+
+// Etappe 3: Jahresbeiträge für die erste Beitragsrechnung, wie im Brief geschrieben („25,00“)
+$GLOBALS['TL_DCA']['tl_settings']['fields']['fernschach_beitragErwachsene'] = array
+(
+	'label'                   => &$GLOBALS['TL_LANG']['tl_settings']['fernschach_beitragErwachsene'],
+	'inputType'               => 'text',
+	'eval'                    => array('maxlength'=>10, 'tl_class'=>'w50'),
+);
+
+$GLOBALS['TL_DCA']['tl_settings']['fields']['fernschach_beitragErmaessigt'] = array
+(
+	'label'                   => &$GLOBALS['TL_LANG']['tl_settings']['fernschach_beitragErmaessigt'],
+	'inputType'               => 'text',
+	'eval'                    => array('maxlength'=>10, 'tl_class'=>'w50'),
+);
+
+// Zuletzt vergebene Mitgliedsnummer; schreibt Classes\Aufnahme fort
+$GLOBALS['TL_DCA']['tl_settings']['fields']['fernschach_mitgliedsnummer'] = array
+(
+	'label'                   => &$GLOBALS['TL_LANG']['tl_settings']['fernschach_mitgliedsnummer'],
+	'inputType'               => 'text',
+	'eval'                    => array('rgxp'=>'natural', 'maxlength'=>5, 'tl_class'=>'w50'),
+);
+
+// Seite mit dem Modul „Passwort vergessen“: Ziel des Links für den Zugang neuer Mitglieder
+$GLOBALS['TL_DCA']['tl_settings']['fields']['fernschach_zugangSeite'] = array
+(
+	'label'                   => &$GLOBALS['TL_LANG']['tl_settings']['fernschach_zugangSeite'],
+	'inputType'               => 'pageTree',
+	'eval'                    => array('fieldType'=>'radio', 'tl_class'=>'w50 clr'),
+);

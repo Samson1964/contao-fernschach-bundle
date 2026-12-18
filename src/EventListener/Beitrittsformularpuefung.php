@@ -37,15 +37,19 @@ class Beitrittsformularpuefung
 	 * das Datenbankfeld birthday ein anderes Format erwartet, als das Formular
 	 * liefert.
 	 *
-	 * @param array      $submittedData Die abgeschickten Formularwerte, Feldname => Wert
-	 * @param array      $formData      Der Formulardatensatz aus tl_form; ausgewertet
+	 * @param array<string, mixed>      $submittedData Die abgeschickten Formularwerte, Feldname => Wert
+	 * @param array<string, mixed>      $formData      Der Formulardatensatz aus tl_form; ausgewertet
 	 *                                  wird nur die ID
-	 * @param array|null $files         Hochgeladene Dateien; hier ungenutzt, gehört
+	 * @param array<string, mixed>|null $files         Hochgeladene Dateien; hier ungenutzt, gehört
 	 *                                  aber zur Signatur des Hooks
-	 * @param array      $labels        Die Feldbeschriftungen; hier ungenutzt
+	 * @param array<string, mixed>      $labels        Die Feldbeschriftungen; hier ungenutzt
 	 * @param Form       $form          Das Formularobjekt; hier ungenutzt
 	 *
-	 * @return void Der neue Spieler wird sofort veröffentlicht angelegt und der
+	 * Seit Version 2.22.0 wie beim Frontend-Modul: unveröffentlicht, ohne
+	 * Mitgliedsnummer; eine angegebene frühere Nummer steht als Zeile
+	 * „Frühere Mitgliedsnummer: N“ im Fließtext.
+	 *
+	 * @return void Der neue Spieler wird unveröffentlicht angelegt und der
 	 *              Vorgang im Systemprotokoll vermerkt. Ist in den Einstellungen
 	 *              kein Beitrittsformular hinterlegt, passiert nichts
 	 */
@@ -71,6 +75,9 @@ class Beitrittsformularpuefung
 				if(isset($submittedData['dwz'])) $info_beitritt .= 'DWZ: '.$submittedData['dwz']."\n";
 				if(isset($submittedData['beitrittsmonat'])) $info_beitritt .= 'Beitrittsmonat: '.$submittedData['beitrittsmonat']."\n";
 				if(isset($submittedData['beitrittszustimmung'])) $info_beitritt .= 'Beitrittszustimmung: '.$submittedData['beitrittszustimmung']."\n";
+				// Die frühere Nummer ist ungeprüft; vergeben wird eine Nummer erst mit der
+				// Zustimmung des Vorstands. Genau diese Zeile sucht Aufnahme::frueheMitglieder()
+				if(trim((string) ($submittedData['mitgliedsnummer'] ?? '')) !== '') $info_beitritt .= 'Frühere Mitgliedsnummer: '.trim((string) $submittedData['mitgliedsnummer'])."\n";
 
 				// Restliche Daten sichern
 				$set = array
@@ -84,13 +91,14 @@ class Beitrittsformularpuefung
 					//'birthday'       => isset($submittedData['geburtstag']) ? $submittedData['geburtstag'] : 0,
 					'telefon1'       => isset($submittedData['telefon']) ? $submittedData['telefon'] : '',
 					'email1'         => isset($submittedData['email']) ? $submittedData['email'] : '',
-					'memberId'       => isset($submittedData['mitgliedsnummer']) ? $submittedData['mitgliedsnummer'] : '',
+					'memberId'       => '',
 					'info_beitritt'  => $info_beitritt,
 					// Offen, bis jemand im Backend den Status ändert (Etappe 1 des Mitgliederablaufs)
 					'antragStatus'   => Antraege::EINGEGANGEN,
 					'antragDatum'    => time(),
 					'antragProtokoll' => Antraege::protokollzeile('Antrag über das Contao-Formular eingegangen'),
-					'published'      => 1,
+					// Veröffentlicht wird erst bei der Aufnahme (Aufnahme::aufnehmen())
+					'published'      => '',
 				);
 				$objInsert = Database::getInstance()->prepare("INSERT INTO tl_fernschach_spieler %s")
 				                                     ->set($set)

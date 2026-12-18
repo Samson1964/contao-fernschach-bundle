@@ -42,6 +42,9 @@ final class Platzhalter
 		'einzugsdatum'    => 'Einzugsdatum der Vorlage, etwa „31. Januar 2027“',
 		'glaeubiger_id'   => 'Gläubiger-ID aus den Einstellungen (SEPA-Lastschrift)',
 		'absenderblock'   => 'Absenderblock aus den Einstellungen, mit Zeilenumbrüchen',
+		'rechnungsnummer' => 'Rechnungsnummer aus Beitragsjahr und Mitgliedsnummer, etwa „B-2027-12345“',
+		'rechnungsdatum'  => 'Rechnungsdatum: bei Text 7 der Tag der Aufnahme, sonst der Versandtag',
+		'beitrittsdatum'  => 'Beginn der Mitgliedschaft, etwa „1. Juli 2027“',
 	);
 
 	/**
@@ -127,7 +130,8 @@ final class Platzhalter
 	 * Lastschriftdatei — Schreiben und Kontoauszug der Bank müssen dieselbe
 	 * Referenz zeigen.
 	 *
-	 * @param array<string, mixed> $arrEmpfaenger Ein Eintrag aus Empfaenger::einordnen() (mit spieler und beitragCent)
+	 * @param array<string, mixed> $arrEmpfaenger Ein Eintrag aus Empfaenger::einordnen() (mit spieler und beitragCent);
+	 *                                            bei Text 7 dazu rechnung mit nummer, datum und beitritt
 	 * @param array<string, mixed> $arrVorlage    Die Vorlage (beitragsjahr, einzugsdatum)
 	 * @param array<string, string> $arrEinstellungen glaeubigerId und absenderblock aus den Einstellungen
 	 *
@@ -136,6 +140,9 @@ final class Platzhalter
 	public static function werte(array $arrEmpfaenger, array $arrVorlage, array $arrEinstellungen): array
 	{
 		$arrSpieler = $arrEmpfaenger['spieler'];
+		$arrRechnung = $arrEmpfaenger['rechnung'] ?? array();
+		$intJahr = (int) ($arrVorlage['beitragsjahr'] ?? 0);
+		$intBeginn = (int) ($arrSpieler['beginn'] ?? 0);
 
 		return array
 		(
@@ -149,6 +156,9 @@ final class Platzhalter
 			'einzugsdatum'    => self::datumLang((int) ($arrVorlage['einzugsdatum'] ?? 0)),
 			'glaeubiger_id'   => $arrEinstellungen['glaeubigerId'] ?? '',
 			'absenderblock'   => $arrEinstellungen['absenderblock'] ?? '',
+			'rechnungsnummer' => (string) ($arrRechnung['nummer'] ?? Beitragsrechnung::nummer($intJahr, (string) ($arrSpieler['memberId'] ?? ''))),
+			'rechnungsdatum'  => self::datumLang((int) ($arrRechnung['datum'] ?? time())),
+			'beitrittsdatum'  => self::datumLang((int) ($arrRechnung['beitritt'] ?? ($intBeginn > 0 ? mktime(0, 0, 0, intdiv($intBeginn % 10000, 100), $intBeginn % 100, intdiv($intBeginn, 10000)) : 0))),
 		);
 	}
 

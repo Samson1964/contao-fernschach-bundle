@@ -20,12 +20,23 @@
 	--fs-rahmen: #c9d2dc;
 	--fs-text: #1f2933;
 	--fs-text-leise: #5b6874;
+	--fs-hintergrund: #ffffff;
 	--fs-abstand: 1rem;
 	--fs-radius: 6px;
 
 	max-width: 46rem;
 	line-height: 1.5;
 	color: var(--fs-text);
+
+	/*
+	 * Eigener Hintergrund passend zur Schriftfarbe: Das Theme weiss nichts vom
+	 * dunklen Erscheinungsbild unten. Ohne ihn stuende bei dunkel
+	 * eingestelltem Betriebssystem helle Schrift auf der weissen Seite des
+	 * Themes (bis Version 2.21). color-scheme faerbt Eingabefelder und
+	 * Auswahllisten passend ein.
+	 */
+	background: var(--fs-hintergrund);
+	color-scheme: light;
 }
 
 /*
@@ -52,6 +63,12 @@
 		--fs-rahmen: #3d4650;
 		--fs-text: #e6edf3;
 		--fs-text-leise: #9aa6b2;
+		--fs-hintergrund: #14191f;
+
+		/* Auf heller Seite ein dunkler Kasten: mit Innenabstand, damit die Schrift nicht am Rand klebt */
+		padding: var(--fs-abstand);
+		border-radius: var(--fs-radius);
+		color-scheme: dark;
 	}
 }
 

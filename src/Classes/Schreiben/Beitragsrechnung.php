@@ -66,6 +66,23 @@ final class Beitragsrechnung
 	}
 
 	/**
+	 * Bildet die Rechnungsnummer aus Jahr und Mitgliedsnummer.
+	 *
+	 * Vorgabe des Präsidenten: „B-2027-12345“. Weil es je Mitglied und Jahr
+	 * genau eine Beitragsrechnung gibt, ist die Nummer eindeutig, ohne dass es
+	 * einen zweiten Zähler braucht.
+	 *
+	 * @param int    $intJahr   Das Beitragsjahr
+	 * @param string $strNummer Die Mitgliedsnummer
+	 *
+	 * @return string Etwa „B-2027-12345“
+	 */
+	public static function nummer(int $intJahr, string $strNummer): string
+	{
+		return 'B-'.$intJahr.'-'.trim($strNummer);
+	}
+
+	/**
 	 * Sammelt die Beitragsrechnungen eines Jahres aus der Datenbank.
 	 *
 	 * Gesucht wird grob per LIKE und genau per jahrAus(), damit „Beitragsrechnung

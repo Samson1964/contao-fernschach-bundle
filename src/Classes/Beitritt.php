@@ -39,11 +39,24 @@ class Beitritt
 	 * - spalte:   Zielspalte in tl_fernschach_spieler; fehlt sie, wandert der
 	 *             Wert in den Fließtext des Feldes info_beitritt
 	 * - hinweis:  Erklärung unter dem Feld
+	 * - info:     kurze Beschriftung für Fließtext und Nachricht an den Schatzmeister,
+	 *             wenn label zu lang ist (die vier Häkchen) oder abweichen muss
+	 * - minderjaehrig: Feld gilt nur für Minderjährige; Pflicht ist es dann,
+	 *             wenn das Geburtsdatum unter 18 Jahre ergibt. Das Formular
+	 *             blendet es bei Volljährigen aus
 	 *
-	 * @return array Feldname => Beschreibung
+	 * Seit Etappe 3 (Version 2.22.0) nach den Vorgaben des Präsidenten: Antrag
+	 * statt Beitrittserklärung, E-Mail als Pflichtfeld, ICCF-ID, Beitragsart,
+	 * gesetzlicher Vertreter und vier Häkchen. Die frühere Mitgliedsnummer geht
+	 * nicht mehr in die Spalte memberId: Sie ist ungeprüft, und eine Nummer
+	 * vergibt erst der Vorstand (@see Aufnahme).
+	 *
+	 * @return array<string, array<string, mixed>> Feldname => Beschreibung
 	 */
 	public static function felder()
 	{
+		$arrBeitraege = Aufnahme::jahresbeitraege();
+
 		return array
 		(
 			'vorname'             => array('label' => 'Vorname', 'typ' => 'text', 'pflicht' => true, 'spalte' => 'vorname', 'maxlaenge' => 64),
@@ -54,16 +67,22 @@ class Beitritt
 			'geburtstag'          => array('label' => 'Geburtsdatum', 'typ' => 'text', 'pflicht' => true, 'spalte' => 'birthday', 'hinweis' => 'TT.MM.JJJJ', 'maxlaenge' => 10),
 			'staat'               => array('label' => 'Staatsangehörigkeit', 'typ' => 'text', 'pflicht' => true, 'maxlaenge' => 64),
 			'telefon'             => array('label' => 'Telefon', 'typ' => 'tel', 'pflicht' => false, 'spalte' => 'telefon1', 'maxlaenge' => 64),
-			'email'               => array('label' => 'E-Mail', 'typ' => 'email', 'pflicht' => false, 'spalte' => 'email1', 'hinweis' => 'Über diese Adresse läuft der Schriftwechsel mit dem BdF', 'maxlaenge' => 128),
+			'email'               => array('label' => 'E-Mail', 'typ' => 'email', 'pflicht' => true, 'spalte' => 'email1', 'hinweis' => 'Über diese Adresse läuft der Schriftwechsel mit dem BdF, auch das SEPA-Mandat und der Zugang zum internen Bereich', 'maxlaenge' => 128),
 			'bdf_mitglied'        => array('label' => 'Bereits BdF-Mitglied gewesen?', 'typ' => 'radio', 'pflicht' => true, 'optionen' => array('Ja' => 'Ja', 'Nein' => 'Nein')),
-			'mitgliedsnummer'     => array('label' => 'Wenn ja, Mitglieds-Nr.', 'typ' => 'text', 'pflicht' => false, 'spalte' => 'memberId', 'maxlaenge' => 10),
+			'mitgliedsnummer'     => array('label' => 'Wenn ja, Mitgliedsnummer', 'info' => 'Frühere Mitgliedsnummer', 'typ' => 'text', 'pflicht' => false, 'maxlaenge' => 10),
+			'iccf'                => array('info' => 'ICCF-ID', 'label' => 'ICCF-ID, falls vorhanden', 'typ' => 'text', 'pflicht' => false, 'spalte' => 'memberInternationalId', 'hinweis' => 'Ohne ICCF-ID schicken wir Ihnen nach der Aufnahme eine Anleitung, wie Sie eine bekommen', 'maxlaenge' => 10),
 			'fernschach_erfolge'  => array('label' => 'Bisherige Erfolge im Fernschach', 'typ' => 'textarea', 'pflicht' => false),
 			'nahschach_erfolge'   => array('label' => 'Bisherige Erfolge im Nahschach', 'typ' => 'textarea', 'pflicht' => false),
 			'elo'                 => array('label' => 'Nahschach-Elo', 'typ' => 'text', 'pflicht' => false, 'maxlaenge' => 4),
 			'dwz'                 => array('label' => 'Nahschach-DWZ', 'typ' => 'text', 'pflicht' => false, 'maxlaenge' => 4),
 			'beitrittsmonat'      => array('label' => 'Beitritt zum 1. des Monats', 'typ' => 'select', 'pflicht' => true),
-			'beitrittszustimmung' => array('label' => 'Hiermit erkläre ich zum genannten Monat meinen Beitritt zum Deutschen Fernschachbund e. V. (BdF) und erkläre die Kenntnisnahme der Satzung.', 'typ' => 'checkbox', 'pflicht' => true),
-			'datenschutz'         => array('label' => 'Ich willige ein, dass der Deutsche Fernschachbund die von mir übermittelten Daten verwendet, um mit mir in Kontakt zu treten und meinen Antrag abzuwickeln.', 'typ' => 'checkbox', 'pflicht' => true),
+			'beitrag'             => array('info' => 'Beitrag', 'label' => 'Beitrag', 'typ' => 'radio', 'pflicht' => true, 'spalte' => 'antragBeitrag', 'optionen' => array('erwachsen' => 'Erwachsene: '.Schreiben\Platzhalter::euro($arrBeitraege['erwachsen']).' Euro im Jahr', 'ermaessigt' => 'Jugendliche und Auszubildende: '.Schreiben\Platzhalter::euro($arrBeitraege['ermaessigt']).' Euro im Jahr'), 'hinweis' => 'Bei Beitritt nach dem 30.06. gilt für das erste Jahr der halbe Beitrag.'),
+			'vertreter'           => array('info' => 'Gesetzlicher Vertreter', 'label' => 'Name des gesetzlichen Vertreters (nur bei Minderjährigen)', 'typ' => 'text', 'pflicht' => false, 'minderjaehrig' => true, 'spalte' => 'antragVertreter', 'maxlaenge' => 128),
+			'aufnahme'            => array('info' => 'Aufnahme beantragt, Satzung und Beitragsordnung zur Kenntnis genommen', 'label' => 'Hiermit beantrage ich die Aufnahme in den Deutschen Fernschachbund e. V. (BdF). Satzung und Beitragsordnung habe ich zur Kenntnis genommen.', 'typ' => 'checkbox', 'pflicht' => true),
+			'lastschrift'         => array('info' => 'Beitragseinzug per SEPA-Lastschrift zur Kenntnis genommen', 'label' => 'Mir ist bekannt, dass der Beitrag per SEPA-Lastschrift eingezogen wird. Das Mandat erhalte ich nach dem Absenden. Erst wenn es unterschrieben vorliegt, ist meine Aufnahme abgeschlossen.', 'typ' => 'checkbox', 'pflicht' => true),
+			'publikation'         => array('info' => 'Interner Bereich als Publikationsorgan zur Kenntnis genommen', 'label' => 'Mir ist bekannt, dass der interne Bereich der Homepage ein Publikationsorgan des Vereins ist, unter anderem für Mitgliederversammlungen. Ohne meinen eigenen Zugang dort kann ich nicht am Spielbetrieb teilnehmen.', 'typ' => 'checkbox', 'pflicht' => true),
+			'datenschutz'         => array('info' => 'Datenschutzerklärung zur Kenntnis genommen', 'label' => 'Die Datenschutzerklärung habe ich zur Kenntnis genommen.', 'typ' => 'checkbox', 'pflicht' => true),
+			'vertreterzustimmung' => array('info' => 'Gesetzlicher Vertreter stimmt der Mitgliedschaft zu', 'label' => 'Nur bei Minderjährigen: Als gesetzlicher Vertreter stimme ich der Mitgliedschaft zu.', 'typ' => 'checkbox', 'pflicht' => false, 'minderjaehrig' => true),
 		);
 	}
 
@@ -78,7 +97,7 @@ class Beitritt
 	 *                              Gebraucht wird das für die Prüfstände, sonst
 	 *                              hinge der Test am Datum des Rechners
 	 *
-	 * @return array JJJJMM => „1. Oktober 2026"
+	 * @return array<int|string, string> JJJJMM => „1. Oktober 2026"
 	 */
 	public static function monate($intAnzahl = 4, $intZeitpunkt = null)
 	{
@@ -108,10 +127,10 @@ class Beitritt
 	 * Pflichtangaben verlangt, lässt sich mit den Werkzeugen jedes Browsers in
 	 * zehn Sekunden abschalten.
 	 *
-	 * @param array    $arrWerte     Die eingegebenen Werte, Feldname => Wert
+	 * @param array<string, mixed> $arrWerte Die eingegebenen Werte, Feldname => Wert
 	 * @param int|null $intZeitpunkt Stichtag für die Monatsauswahl, siehe monate()
 	 *
-	 * @return array Feldname => Fehlertext. Leer, wenn alles in Ordnung ist
+	 * @return array<string, string> Feldname => Fehlertext. Leer, wenn alles in Ordnung ist
 	 */
 	public static function pruefe($arrWerte, $intZeitpunkt = null)
 	{
@@ -124,7 +143,7 @@ class Beitritt
 			if (!empty($arrFeld['pflicht']) && '' === $strWert)
 			{
 				$arrFehler[$strName] = 'checkbox' === $arrFeld['typ']
-					? 'Ohne diese Zustimmung ist der Beitritt nicht möglich.'
+					? 'Ohne diese Bestätigung ist der Antrag nicht möglich.'
 					: 'Bitte ausfüllen.';
 
 				continue;
@@ -168,12 +187,39 @@ class Beitritt
 			}
 		}
 
+		// Minderjährige: Vertreter mit Namen und Zustimmung
+		$intGeburtstag = isset($arrFehler['geburtstag']) ? 0 : self::datum($arrWerte['geburtstag'] ?? '');
+
+		if (Aufnahme::minderjaehrig($intGeburtstag, (int) date('Ymd', $intZeitpunkt ?: time())))
+		{
+			if ('' === trim((string) ($arrWerte['vertreter'] ?? '')))
+			{
+				$arrFehler['vertreter'] = 'Bei Minderjährigen bitte den Namen des gesetzlichen Vertreters angeben.';
+			}
+
+			if ('' === trim((string) ($arrWerte['vertreterzustimmung'] ?? '')))
+			{
+				$arrFehler['vertreterzustimmung'] = 'Bei Minderjährigen muss der gesetzliche Vertreter zustimmen.';
+			}
+		}
+
 		// E-Mail-Adresse
 		$strEmail = trim((string) ($arrWerte['email'] ?? ''));
 
-		if ('' !== $strEmail && !filter_var($strEmail, FILTER_VALIDATE_EMAIL))
+		if ('' !== $strEmail && !isset($arrFehler['email']) && !filter_var($strEmail, FILTER_VALIDATE_EMAIL))
 		{
 			$arrFehler['email'] = 'Diese E-Mail-Adresse sieht nicht richtig aus.';
+		}
+
+		// ICCF-ID und frühere Mitgliedsnummer sind reine Zahlen
+		foreach (array('iccf' => 'Die ICCF-ID', 'mitgliedsnummer' => 'Die Mitgliedsnummer') as $strName => $strTitel)
+		{
+			$strWert = trim((string) ($arrWerte[$strName] ?? ''));
+
+			if ('' !== $strWert && !isset($arrFehler[$strName]) && !ctype_digit($strWert))
+			{
+				$arrFehler[$strName] = $strTitel.' besteht nur aus Ziffern.';
+			}
 		}
 
 		// Wertungszahlen
@@ -246,7 +292,7 @@ class Beitritt
 	 * gibt — die Staatsangehörigkeit etwa oder die bisherigen Erfolge. Der Text
 	 * geht außerdem als Zusammenfassung an den Schatzmeister.
 	 *
-	 * @param array $arrWerte Die geprüften Werte
+	 * @param array<string, mixed> $arrWerte Die geprüften Werte
 	 *
 	 * @return string Der fertige Text, Zeile für Zeile
 	 */
@@ -280,7 +326,13 @@ class Beitritt
 				$strWert = 'ja';
 			}
 
-			$arrZeilen[] = $arrFeld['label'].': '.$strWert;
+			// Auswahl im Klartext, etwa „Jugendliche und Auszubildende: …“ statt „ermaessigt“
+			if (isset($arrFeld['optionen'][$strWert]))
+			{
+				$strWert = $arrFeld['optionen'][$strWert];
+			}
+
+			$arrZeilen[] = ($arrFeld['info'] ?? $arrFeld['label']).': '.$strWert;
 		}
 
 		$arrZeilen[] = 'Eingegangen am: '.date('d.m.Y H:i').' Uhr';
@@ -289,20 +341,25 @@ class Beitritt
 	}
 
 	/**
-	 * Legt aus einer Beitrittserklärung den Spielerdatensatz an.
+	 * Legt aus einem Antrag auf Mitgliedschaft den Spielerdatensatz an.
 	 *
-	 * Der Datensatz wird veröffentlicht angelegt — genauso, wie es der Hook auf
-	 * das alte Contao-Formular gemacht hat. Er ist damit noch keine
-	 * Mitgliedschaft: Die Mitgliedschaftszeiträume trägt die Geschäftsstelle
-	 * ein, und ohne sie zählt der Datensatz in keiner Auswertung als Mitglied.
+	 * Seit Version 2.22.0 wird der Datensatz unveröffentlicht angelegt (bis
+	 * dahin veröffentlicht, wie es der Hook auf das alte Contao-Formular tat).
+	 * Er ist noch keine Mitgliedschaft und hat keine Mitgliedsnummer: Die
+	 * vergibt der Vorstand mit der zweiten Zustimmung, Mitgliedschaft,
+	 * Veröffentlichung und erste Beitragsrechnung entstehen bei der Aufnahme
+	 * (@see Aufnahme). Der gewählte Beitrittsmonat landet als Zeitstempel des
+	 * Monatsersten in antragBeitritt.
 	 *
-	 * @param array $arrWerte Die geprüften Werte
+	 * @param array<string, mixed> $arrWerte Die geprüften Werte
 	 *
 	 * @return int Die ID des neuen Datensatzes; 0, wenn das Anlegen scheiterte
 	 */
 	public static function speichere($arrWerte)
 	{
-		$arrSatz = array('tstamp' => time(), 'published' => '1');
+		// Unveröffentlicht, bis der Vorstand aufnimmt (Aufnahme::aufnehmen()): Wer nur
+		// einen Antrag gestellt hat, gehört nicht in Meldestände und Abgleiche
+		$arrSatz = array('tstamp' => time(), 'published' => '');
 
 		foreach (self::felder() as $strName => $arrFeld)
 		{
@@ -316,10 +373,12 @@ class Beitritt
 			$arrSatz[$arrFeld['spalte']] = 'birthday' === $arrFeld['spalte'] ? self::datum($strWert) : $strWert;
 		}
 
-		// Eine Mitgliedsnummer gehört nur zu einer früheren Mitgliedschaft
-		if ('Ja' !== ($arrWerte['bdf_mitglied'] ?? ''))
+		// Beitritt zum Ersten des gewählten Monats (JJJJMM)
+		$strMonat = trim((string) ($arrWerte['beitrittsmonat'] ?? ''));
+
+		if (preg_match('/^(\d{4})(\d{2})$/', $strMonat, $arrMonat))
 		{
-			$arrSatz['memberId'] = '';
+			$arrSatz['antragBeitritt'] = mktime(0, 0, 0, (int) $arrMonat[2], 1, (int) $arrMonat[1]);
 		}
 
 		$arrSatz['info_beitritt'] = self::infotext($arrWerte);
@@ -346,24 +405,30 @@ class Beitritt
 	/**
 	 * Sucht Datensätze, die zu derselben Person gehören könnten.
 	 *
-	 * Gesucht wird nach Name und Geburtsdatum. Ein Treffer hindert niemanden am
-	 * Beitritt — wer schon einmal Mitglied war, tritt zu Recht ein zweites Mal
-	 * ein. Er steht aber in der Nachricht an den Schatzmeister, damit dort
-	 * nicht zwei Datensätze nebeneinander weiterlaufen.
+	 * Gesucht wird nach Name und Geburtsdatum und nach der E-Mail-Adresse. Ein
+	 * Treffer hindert niemanden am Beitritt — wer schon einmal Mitglied war,
+	 * tritt zu Recht ein zweites Mal ein. Er steht aber in der Nachricht an den
+	 * Schatzmeister, damit dort nicht zwei Datensätze nebeneinander
+	 * weiterlaufen. Im Backend schlägt das Feld „Früheres Mitglied“ dieselben
+	 * Treffer vor (@see Aufnahme::frueheMitglieder()).
 	 *
-	 * @param array $arrWerte Die geprüften Werte
+	 * @param array<string, mixed> $arrWerte Die geprüften Werte
 	 *
-	 * @return array Liste mit 'id', 'memberId' und 'name'
+	 * @return list<array{id: mixed, memberId: mixed, name: string}> Liste mit 'id', 'memberId' und 'name'
 	 */
 	public static function doppelgaenger($arrWerte)
 	{
 		$arrTreffer = array();
 
-		$objSpieler = Database::getInstance()->prepare('SELECT id, memberId, nachname, vorname FROM tl_fernschach_spieler WHERE nachname = ? AND vorname = ? AND birthday = ?')
+		$strEmail = trim((string) ($arrWerte['email'] ?? ''));
+		$objSpieler = Database::getInstance()->prepare("SELECT id, memberId, nachname, vorname FROM tl_fernschach_spieler WHERE (nachname = ? AND vorname = ? AND birthday = ?) OR (? != '' AND (email1 = ? OR email2 = ?))")
 		                                      ->execute(
 			                                      trim((string) ($arrWerte['nachname'] ?? '')),
 			                                      trim((string) ($arrWerte['vorname'] ?? '')),
-			                                      self::datum($arrWerte['geburtstag'] ?? '')
+			                                      self::datum($arrWerte['geburtstag'] ?? ''),
+			                                      $strEmail,
+			                                      $strEmail,
+			                                      $strEmail
 		                                      );
 
 		while ($objSpieler->next())
@@ -386,8 +451,8 @@ class Beitritt
 	 * Datensatz und den Hinweis auf mögliche Doppelgänger.
 	 *
 	 * @param int   $intId       ID des neuen Spielerdatensatzes
-	 * @param array $arrWerte    Die geprüften Werte
-	 * @param array $arrDoppelt  Ergebnis von doppelgaenger()
+	 * @param array<string, mixed>                                   $arrWerte   Die geprüften Werte
+	 * @param list<array{id: mixed, memberId: mixed, name: string}> $arrDoppelt Ergebnis von doppelgaenger()
 	 *
 	 * @return bool True, wenn die Nachricht auf den Weg gebracht wurde. False,
 	 *              wenn keine Adresse hinterlegt ist oder der Versand scheiterte;
@@ -414,7 +479,7 @@ class Beitritt
 
 		$strText = '<html><body>';
 		$strText .= '<p>Hallo'.($strSchatzmeister ? ' '.StringUtil::specialchars($strSchatzmeister) : '').',</p>';
-		$strText .= '<p>es ist eine Beitrittserklärung eingegangen:</p>';
+		$strText .= '<p>es ist ein Antrag auf Mitgliedschaft eingegangen:</p>';
 		$strText .= '<ul>';
 
 		foreach (self::felder() as $strFeld => $arrFeld)
@@ -436,14 +501,19 @@ class Beitritt
 				$strWert = 'ja';
 			}
 
-			$strText .= '<li>'.StringUtil::specialchars($arrFeld['label']).': <b>'.nl2br(StringUtil::specialchars($strWert)).'</b></li>';
+			if (isset($arrFeld['optionen'][$strWert]))
+			{
+				$strWert = $arrFeld['optionen'][$strWert];
+			}
+
+			$strText .= '<li>'.StringUtil::specialchars($arrFeld['info'] ?? $arrFeld['label']).': <b>'.nl2br(StringUtil::specialchars($strWert)).'</b></li>';
 		}
 
 		$strText .= '</ul>';
 
 		if ($arrDoppelt)
 		{
-			$strText .= '<p><b>Achtung:</b> Zu diesem Namen und Geburtsdatum gibt es bereits '.\count($arrDoppelt).' Datensatz/Datensätze:</p><ul>';
+			$strText .= '<p><b>Achtung:</b> Zu diesem Namen und Geburtsdatum oder dieser E-Mail-Adresse gibt es bereits '.\count($arrDoppelt).' Datensatz/Datensätze. Ist es ein Rückkehrer, im Antrag unter „Früheres Mitglied“ wählen:</p><ul>';
 
 			foreach ($arrDoppelt as $arrEintrag)
 			{
@@ -453,7 +523,7 @@ class Beitritt
 			$strText .= '</ul>';
 		}
 
-		$strText .= '<p><a href="'.$strLink.'">Neuen Datensatz im Backend öffnen</a></p>';
+		$strText .= '<p><a href="'.$strLink.'">Antrag im Backend öffnen</a> – dort stimmen zwei Vorstandsmitglieder je mit einem Klick zu.</p>';
 		$strText .= '<p><i>Diese E-Mail wurde automatisch erstellt.</i></p>';
 		$strText .= '</body></html>';
 
@@ -463,7 +533,7 @@ class Beitritt
 			$objEmail->charset = 'utf-8';
 			$objEmail->from = Config::get('fernschach_emailAdresse');
 			$objEmail->fromName = Config::get('fernschach_emailVon');
-			$objEmail->subject = 'Beitrittserklärung '.$strName;
+			$objEmail->subject = 'Antrag auf Mitgliedschaft '.$strName;
 			$objEmail->html = $strText;
 
 			if ('' !== trim((string) ($arrWerte['email'] ?? '')))
@@ -497,7 +567,7 @@ class Beitritt
 	 * Der Versand wird im Protokoll des Antrags vermerkt, sofern die ID des
 	 * neuen Datensatzes mitkommt.
 	 *
-	 * @param array $arrWerte Die geprüften Werte
+	 * @param array<string, mixed> $arrWerte Die geprüften Werte
 	 * @param int   $intId    ID des neuen Spielerdatensatzes; 0, wenn unbekannt
 	 *
 	 * @return bool True, wenn die Bestätigung verschickt wurde
@@ -516,8 +586,8 @@ class Beitritt
 
 		$strText = '<html><body>';
 		$strText .= '<p>Hallo '.StringUtil::specialchars($strName).',</p>';
-		$strText .= '<p>Ihre Beitrittserklärung zum Deutschen Fernschachbund e. V. ist eingegangen'.($strMonat ? ' — zum '.StringUtil::specialchars($strMonat) : '').'.</p>';
-		$strText .= '<p>Die Geschäftsstelle prüft Ihren Antrag und meldet sich bei Ihnen. Sollten Sie sich vertan haben oder etwas nachtragen wollen, antworten Sie einfach auf diese E-Mail.</p>';
+		$strText .= '<p>vielen Dank für Ihren Antrag auf Mitgliedschaft im Deutschen Fernschachbund e. V.'.($strMonat ? ' zum '.StringUtil::specialchars($strMonat) : '').'.</p>';
+		$strText .= '<p>Über die Aufnahme entscheidet der Vorstand. Wir melden uns per E-Mail bei Ihnen und schicken Ihnen das SEPA-Lastschriftmandat zu; erst wenn es unterschrieben vorliegt, ist Ihre Aufnahme abgeschlossen. Sollten Sie sich vertan haben oder etwas nachtragen wollen, antworten Sie einfach auf diese E-Mail.</p>';
 		$strText .= '<p><i>Diese E-Mail wurde automatisch erstellt.</i></p>';
 		$strText .= '</body></html>';
 
@@ -527,7 +597,7 @@ class Beitritt
 			$objEmail->charset = 'utf-8';
 			$objEmail->from = Config::get('fernschach_emailAdresse');
 			$objEmail->fromName = Config::get('fernschach_emailVon');
-			$objEmail->subject = 'Ihre Beitrittserklärung zum BdF';
+			$objEmail->subject = 'Ihr Antrag auf Mitgliedschaft im BdF';
 			$objEmail->html = $strText;
 			$objEmail->sendTo(array($strName.' <'.$strEmpfaenger.'>'));
 			Antraege::protokolliere((int) $intId, 'Eingangsbestätigung an den Antragsteller verschickt');

@@ -1,6 +1,6 @@
 <?php
 /**
- * Beitrittserklärung zum BdF — eigenes Formular der Fernschach-Verwaltung
+ * Antrag auf Mitgliedschaft im BdF (bis Version 2.21 „Beitrittserklärung“) — eigenes Formular der Fernschach-Verwaltung
  *
  * Die Felder kommen aus Classes\Beitritt::felder(); diese Vorlage entscheidet
  * nur, wie sie aussehen. Ein neues Feld ist damit dort nachzutragen und nicht
@@ -16,13 +16,27 @@ use Contao\StringUtil;
 
 /**
  * Gibt die Beschriftung eines Feldes samt Pflicht- oder Freiwilligkeitsvermerk aus.
+ *
+ * Felder für Minderjährige sind nicht freiwillig, sondern nur für sie Pflicht;
+ * sie tragen den Stern mit eigenem Hinweis.
  */
-$beschriftung = static function (string $name, array $feld): string
+$pflicht = static function (array $feld): string
 {
-	$html = StringUtil::specialchars($feld['label']);
-	$html .= !empty($feld['pflicht'])
-		? ' <span class="fs-pflicht" title="Pflichtfeld">*</span>'
-		: ' <span class="fs-optional">(freiwillig)</span>';
+	if (!empty($feld['minderjaehrig']))
+	{
+		return ' <span class="fs-pflicht" title="Pflichtfeld bei Minderjährigen">*</span>';
+	}
+
+	return !empty($feld['pflicht']) ? ' <span class="fs-pflicht" title="Pflichtfeld">*</span>' : '';
+};
+$beschriftung = static function (string $name, array $feld) use ($pflicht): string
+{
+	$html = StringUtil::specialchars($feld['label']).$pflicht($feld);
+
+	if (empty($feld['pflicht']) && empty($feld['minderjaehrig']))
+	{
+		$html .= ' <span class="fs-optional">(freiwillig)</span>';
+	}
 
 	return $html;
 };
@@ -36,8 +50,8 @@ $beschriftung = static function (string $name, array $feld): string
 <?php if ($this->bestaetigung): ?>
 
 	<div class="fs-bestaetigung">
-		<p class="fs-hinweis fs-hinweis--erfolg"><strong>Ihre Beitrittserklärung ist eingegangen.</strong></p>
-		<p>Die Geschäftsstelle prüft Ihren Antrag und meldet sich bei Ihnen. Haben Sie eine E-Mail-Adresse angegeben, ist eine Bestätigung unterwegs — bitte sehen Sie auch im Spam-Ordner nach. Ein zweites Absenden ist nicht nötig.</p>
+		<p class="fs-hinweis fs-hinweis--erfolg"><strong>Vielen Dank für Ihren Antrag auf Mitgliedschaft.</strong></p>
+		<p>Wir melden uns per E-Mail bei Ihnen und schicken Ihnen das SEPA-Lastschriftmandat zu. Eine Eingangsbestätigung ist schon unterwegs — bitte sehen Sie auch im Spam-Ordner nach. Ein zweites Absenden ist nicht nötig.</p>
 	</div>
 
 <?php else: ?>
@@ -57,13 +71,13 @@ $beschriftung = static function (string $name, array $feld): string
 			<?php $fehler = $this->fehler[$name] ?? ''; ?>
 			<?php $wert = (string) ($this->werte[$name] ?? ''); ?>
 
-			<div class="fs-feld<?= $fehler ? ' fs-feld--fehler' : '' ?>">
+			<div class="fs-feld<?= $fehler ? ' fs-feld--fehler' : '' ?>"<?= !empty($feld['minderjaehrig']) ? ' data-fs-minderjaehrig' : '' ?>>
 
 				<?php if ('checkbox' === $feld['typ']): ?>
 
 				<label class="fs-radio">
 					<input type="checkbox" name="<?= $name ?>" value="ja"<?= $wert ? ' checked' : '' ?>>
-					<span><?= StringUtil::specialchars($feld['label']) ?><?php if (!empty($feld['pflicht'])): ?> <span class="fs-pflicht" title="Pflichtfeld">*</span><?php endif; ?></span>
+					<span><?= StringUtil::specialchars($feld['label']).$pflicht($feld) ?></span>
 				</label>
 
 				<?php elseif ('radio' === $feld['typ']): ?>
@@ -121,9 +135,55 @@ $beschriftung = static function (string $name, array $feld): string
 		</div>
 
 		<p class="fs-absenden">
-			<button type="submit" class="fs-knopf">Beitrittserklärung absenden</button>
+			<button type="submit" class="fs-knopf">Antrag auf Mitgliedschaft absenden</button>
 		</p>
 	</form>
+
+	<script>
+	/*
+	 * Felder für Minderjährige (gesetzlicher Vertreter) nur zeigen, wenn das
+	 * Geburtsdatum unter 18 Jahre ergibt. Ohne JavaScript bleiben sie sichtbar;
+	 * ob sie Pflicht sind, entscheidet ohnehin der Server. Ein Feld mit
+	 * Fehlermeldung bleibt immer sichtbar.
+	 */
+	(function () {
+		var eingabe = document.getElementById('fs-geburtstag');
+		var felder = document.querySelectorAll('[data-fs-minderjaehrig]');
+
+		if (!eingabe || !felder.length) {
+			return;
+		}
+
+		function minderjaehrig() {
+			var wert = eingabe.value.trim();
+			var t = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(wert);
+			var i = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(wert);
+			var jahr, monat, tag;
+
+			if (t) { tag = +t[1]; monat = +t[2]; jahr = +t[3]; }
+			else if (i) { jahr = +i[1]; monat = +i[2]; tag = +i[3]; }
+			else { return false; }
+
+			var heute = new Date();
+			var geburtstag = jahr * 10000 + monat * 100 + tag;
+			var stichtag = heute.getFullYear() * 10000 + (heute.getMonth() + 1) * 100 + heute.getDate();
+
+			return stichtag - geburtstag < 180000;
+		}
+
+		function zeigen() {
+			var an = minderjaehrig();
+
+			for (var n = 0; n < felder.length; n++) {
+				felder[n].style.display = an || felder[n].classList.contains('fs-feld--fehler') ? '' : 'none';
+			}
+		}
+
+		eingabe.addEventListener('input', zeigen);
+		eingabe.addEventListener('change', zeigen);
+		zeigen();
+	})();
+	</script>
 
 <?php endif; ?>
 

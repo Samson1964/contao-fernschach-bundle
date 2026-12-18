@@ -105,6 +105,12 @@ class Seite extends Backend
 					Controller::reload();
 
 				case 'senden':
+					if (Empfaenger::automatisch((string) $arrVorlage['regel']))
+					{
+						Message::addError('Diese Vorlage verschickt Contao bei der Aufnahme selbst; einen Serienversand gibt es dafür nicht.');
+						Controller::reload();
+					}
+
 					if (!$blnFreigegeben)
 					{
 						Message::addError('Erst die Test-E-Mail schicken: Ohne sie, oder wenn sich die Empfänger seitdem geändert haben, lässt sich nicht versenden.');
@@ -134,8 +140,9 @@ class Seite extends Backend
 			}
 		}
 
-		$arrBeispiel = Versand::beispiel($arrListe);
+		$arrBeispiel = Versand::beispiel($arrListe) ?? Empfaenger::muster($arrVorlage);
 		$objVorlage = new BackendTemplate('be_fernschach_schreiben');
+		$objVorlage->automatisch = Empfaenger::automatisch((string) $arrVorlage['regel']);
 		$objVorlage->m = static function ($varWert): string { return htmlspecialchars((string) $varWert, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'); };
 		$objVorlage->euro = static function (int $intCent): string { return Platzhalter::euro($intCent).' €'; };
 		$objVorlage->zurueck = StringUtil::ampersand($strZurueck);
@@ -257,6 +264,15 @@ class Seite extends Backend
 
 		Database::getInstance()->prepare("UPDATE tl_fernschach_schreiben SET testversand = ?, testStand = ?, testAn = ? WHERE id = ?")->execute(time(), $strStand, $strAn, (int) $arrVorlage['id']);
 		$arrGesamt = Empfaenger::zaehle($arrListe)['gesamt'];
+
+		if (Empfaenger::automatisch((string) $arrVorlage['regel']))
+		{
+			Message::addConfirmation('Test-E-Mail an '.$strAn.' verschickt. Die Vorlage ist freigegeben; Contao verschickt sie ab jetzt bei jeder Aufnahme.');
+			Versand::log('Test-E-Mail zur Vorlage „'.$arrVorlage['name'].'“ an '.$strAn.' (automatisches Schreiben)');
+
+			return;
+		}
+
 		Message::addConfirmation('Test-E-Mail an '.$strAn.' verschickt: '.$arrGesamt['anzahl'].' Schreiben, Summe '.Platzhalter::euro($arrGesamt['cent']).' €. Nach Prüfung kann der Versand starten.');
 		Versand::log('Test-E-Mail zum Serienschreiben „'.$arrVorlage['name'].'“ an '.$strAn.': '.$arrGesamt['anzahl'].' Schreiben, Summe '.Platzhalter::euro($arrGesamt['cent']).' Euro');
 	}

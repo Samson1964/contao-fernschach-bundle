@@ -46,10 +46,12 @@ use Contao\Validator;
  * alten Inhalt zurück und überschriebe so die Zeile, die der save_callback
  * des Status gerade angehängt hat.
  *
- * Die Etappen 3 und 4 ergänzen weitere Stufen (Zustimmung, Mandat liegt vor).
- * Deshalb steht der Status als Text in der Datenbank und nicht als Häkchen.
+ * Seit Etappe 3 gibt es die Stufe „Vorstand hat zugestimmt“ (@see Aufnahme):
+ * Die Mitgliedsnummer ist vergeben, es fehlt das SEPA-Mandat. Auch sie gilt
+ * als offen. Deshalb steht der Status als Text in der Datenbank und nicht als
+ * Häkchen.
  *
- * @phpstan-type Antrag array{id: int, name: string, datum: int, tage: int, neu: bool, lange: bool}
+ * @phpstan-type Antrag array{id: int, name: string, datum: int, tage: int, neu: bool, lange: bool, aufgabe: string}
  */
 class Antraege
 {
@@ -64,6 +66,11 @@ class Antraege
 	public const EINGEGANGEN = 'eingegangen';
 
 	/**
+	 * Zwei Vorstandsmitglieder haben zugestimmt, die Mitgliedsnummer ist vergeben; es fehlt das SEPA-Mandat. Gilt als offen.
+	 */
+	public const ZUGESTIMMT = 'zugestimmt';
+
+	/**
 	 * Der Antragsteller ist aufgenommen; der Vorgang ist abgeschlossen.
 	 */
 	public const AUFGENOMMEN = 'aufgenommen';
@@ -74,6 +81,16 @@ class Antraege
 	public const ABGELEHNT = 'abgelehnt';
 
 	/**
+	 * Antrag eines Rückkehrers, der in dessen früheren Datensatz übernommen wurde; dieser Datensatz ist archiviert.
+	 */
+	public const UEBERNOMMEN = 'uebernommen';
+
+	/**
+	 * Die Stufen, in denen ein Antrag als offen gilt.
+	 */
+	public const OFFEN = array(self::EINGEGANGEN, self::ZUGESTIMMT);
+
+	/**
 	 * Alle Stufen mit ihren Bezeichnungen, in der Reihenfolge der Auswahlliste.
 	 *
 	 * Die Liste dient zugleich als `reference` der Auswahl im Backend, damit
@@ -82,8 +99,10 @@ class Antraege
 	public const STATUS = array
 	(
 		self::EINGEGANGEN => 'Antrag eingegangen',
+		self::ZUGESTIMMT  => 'Vorstand hat zugestimmt (Mandat fehlt)',
 		self::AUFGENOMMEN => 'Aufgenommen',
 		self::ABGELEHNT   => 'Abgelehnt',
+		self::UEBERNOMMEN => 'In früheren Datensatz übernommen',
 	);
 
 	/**
@@ -99,16 +118,16 @@ class Antraege
 	/**
 	 * Liest alle offenen Anträge aus der Datenbank.
 	 *
-	 * Offen ist ein Antrag mit dem Status „eingegangen“, unabhängig davon, ob
-	 * der Datensatz veröffentlicht ist. Sortiert wird nach Eingang, der älteste
-	 * zuerst.
+	 * Offen ist ein Antrag mit dem Status „eingegangen“ oder „Vorstand hat
+	 * zugestimmt“, unabhängig davon, ob der Datensatz veröffentlicht ist.
+	 * Sortiert wird nach Eingang, der älteste zuerst.
 	 *
 	 * @return list<Antrag> Liste wie bei einordnen(); leer, wenn nichts offen ist
 	 */
 	public static function offene(): array
 	{
-		$objZeilen = Database::getInstance()->prepare('SELECT id, nachname, vorname, antragDatum FROM tl_fernschach_spieler WHERE antragStatus = ? ORDER BY antragDatum, nachname, vorname')
-		                                    ->execute(self::EINGEGANGEN);
+		$objZeilen = Database::getInstance()->prepare('SELECT id, nachname, vorname, antragDatum, antragStatus, antragZustimmungen FROM tl_fernschach_spieler WHERE antragStatus IN (?, ?) ORDER BY antragDatum, nachname, vorname')
+		                                    ->execute(...self::OFFEN);
 
 		return self::einordnen($objZeilen->fetchAllAssoc(), time());
 	}
@@ -120,14 +139,16 @@ class Antraege
 	 * Eingangsdatum gilt weder als neu noch als lange offen: Sein Alter ist
 	 * schlicht unbekannt. Er erscheint trotzdem in der Liste.
 	 *
-	 * @param array<int, array<string, mixed>> $arrZeilen Zeilen mit den Schlüsseln id, nachname, vorname
-	 *                         und antragDatum (Zeitstempel, 0 wenn unbekannt)
+	 * @param array<int, array<string, mixed>> $arrZeilen Zeilen mit den Schlüsseln id, nachname, vorname,
+	 *                         antragDatum (Zeitstempel, 0 wenn unbekannt) und
+	 *                         wahlweise antragStatus und antragZustimmungen
 	 * @param int   $intJetzt  Zeitstempel, auf den sich das Alter bezieht
 	 *
 	 * @return list<Antrag> Je Antrag: id (int), name („Nachname, Vorname“), datum
 	 *               (Zeitstempel), tage (volle Tage seit Eingang), neu (bool,
-	 *               jünger als 24 Stunden) und lange (bool, länger als
-	 *               LANGE_TAGE Tage offen)
+	 *               jünger als 24 Stunden), lange (bool, länger als
+	 *               LANGE_TAGE Tage offen) und aufgabe (was als Nächstes zu
+	 *               tun ist, etwa „Zustimmung fehlt (1 von 2)“)
 	 */
 	public static function einordnen(array $arrZeilen, int $intJetzt): array
 	{
@@ -146,6 +167,9 @@ class Antraege
 				'tage'  => intdiv($intAlter, 86400),
 				'neu'   => $intDatum > 0 && $intAlter < self::NEU_SEKUNDEN,
 				'lange' => $intDatum > 0 && $intAlter > self::LANGE_TAGE * 86400,
+				'aufgabe' => self::ZUGESTIMMT === ($arrZeile['antragStatus'] ?? '')
+					? 'SEPA-Mandat fehlt'
+					: 'Zustimmung fehlt ('.\count(Aufnahme::zustimmungen($arrZeile['antragZustimmungen'] ?? null)).' von '.Aufnahme::ZUSTIMMUNGEN.')',
 			);
 		}
 
@@ -220,7 +244,7 @@ class Antraege
 		foreach ($arrOffen as $arrAntrag)
 		{
 			$strAdresse = (string) $fnAdresse($arrAntrag['id']);
-			$strAngabe = $arrAntrag['datum'] > 0 ? 'eingegangen am '.date('d.m.Y', $arrAntrag['datum']) : 'Eingangsdatum unbekannt';
+			$strAngabe = ($arrAntrag['datum'] > 0 ? 'eingegangen am '.date('d.m.Y', $arrAntrag['datum']) : 'Eingangsdatum unbekannt').', '.$arrAntrag['aufgabe'];
 
 			if ($arrAntrag['neu'])
 			{
@@ -550,7 +574,8 @@ class Antraege
 	 *
 	 * Bei Bestandsmitgliedern bleibt der Abschnitt zugeklappt, damit er nicht
 	 * stört. Wer aus der Morgen-E-Mail kommt, sieht Status und Protokoll
-	 * dagegen sofort.
+	 * dagegen sofort. Fehlt nur noch das Mandat, gehen auch die Abschnitte
+	 * Bankverbindung und SEPA-Mandat Beitrag auf.
 	 *
 	 * @param DataContainer|null $dc Der Datensatz; ohne ID passiert nichts
 	 *
@@ -566,10 +591,21 @@ class Antraege
 		$objSpieler = Database::getInstance()->prepare('SELECT antragStatus FROM tl_fernschach_spieler WHERE id = ?')
 		                                     ->execute($dc->id);
 
-		if ($objSpieler->numRows && self::EINGEGANGEN === $objSpieler->antragStatus)
+		if (!$objSpieler->numRows || !\in_array($objSpieler->antragStatus, self::OFFEN, true))
 		{
-			$GLOBALS['TL_DCA']['tl_fernschach_spieler']['palettes']['default'] = str_replace('{antrag_legend:hide}', '{antrag_legend}', $GLOBALS['TL_DCA']['tl_fernschach_spieler']['palettes']['default']);
+			return;
 		}
+
+		$arrAuf = array('{antrag_legend:hide}' => '{antrag_legend}');
+
+		// Wer auf das Mandat wartet, trägt als Nächstes Bankverbindung und Datum der Unterschrift ein
+		if (self::ZUGESTIMMT === $objSpieler->antragStatus)
+		{
+			$arrAuf['{bank_legend:hide}'] = '{bank_legend}';
+			$arrAuf['{sepaBeitrag_legend:hide}'] = '{sepaBeitrag_legend}';
+		}
+
+		$GLOBALS['TL_DCA']['tl_fernschach_spieler']['palettes']['default'] = strtr($GLOBALS['TL_DCA']['tl_fernschach_spieler']['palettes']['default'], $arrAuf);
 	}
 
 	/**

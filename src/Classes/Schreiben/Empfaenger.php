@@ -12,6 +12,7 @@ namespace Schachbulle\ContaoFernschachBundle\Classes\Schreiben;
 
 use Contao\Database;
 use Contao\Validator;
+use Schachbulle\ContaoFernschachBundle\Classes\Aufnahme;
 use Schachbulle\ContaoFernschachBundle\Classes\Helper;
 use Schachbulle\ContaoFernschachBundle\Classes\Sepa\Zeichen;
 
@@ -50,13 +51,30 @@ final class Empfaenger
 	public const BEITRAG_OHNE = 'beitrag_ohne';
 
 	/**
+	 * Text 7: erste Beitragsrechnung eines neuen Mitglieds, automatisch bei der Aufnahme.
+	 */
+	public const ERSTE = 'erste_rechnung';
+
+	/**
+	 * Wegbeschreibung ICCF, automatisch bei der Aufnahme, wenn keine ICCF-ID angegeben ist.
+	 */
+	public const ICCF = 'iccf';
+
+	/**
 	 * Die Empfängerregeln mit ihrer Beschreibung für die Auswahl in der Vorlage.
 	 */
 	public const REGELN = array
 	(
 		self::BEITRAG_SEPA => 'Beitrag mit SEPA-Mandat (Text 1): alle mit Beitragsrechnung des Jahres und SEPA-Mandat Beitrag',
 		self::BEITRAG_OHNE => 'Beitrag ohne SEPA-Mandat (Text 2): alle mit Beitragsrechnung des Jahres ohne SEPA-Mandat Beitrag',
+		self::ERSTE        => 'Erste Beitragsrechnung (Text 7): automatisch bei der Aufnahme eines neuen Mitglieds',
+		self::ICCF         => 'Wegbeschreibung ICCF: automatisch bei der Aufnahme, wenn keine ICCF-ID angegeben ist',
 	);
+
+	/**
+	 * Regeln, deren Schreiben Contao selbst verschickt, je an ein Mitglied; ohne Serienversand.
+	 */
+	public const AUTOMATISCH = array(self::ERSTE, self::ICCF);
 
 	public const OFFEN = 'offen';
 	public const VERSENDET = 'versendet';
@@ -79,6 +97,12 @@ final class Empfaenger
 	 */
 	public static function lies(array $arrVorlage): array
 	{
+		// Automatische Schreiben gehen einzeln bei der Aufnahme hinaus, nicht als Serie
+		if (self::automatisch((string) $arrVorlage['regel']))
+		{
+			return array();
+		}
+
 		$intJahr = (int) $arrVorlage['beitragsjahr'];
 		$arrRechnungen = Beitragsrechnung::betraege($intJahr);
 
@@ -100,6 +124,15 @@ final class Empfaenger
 			$arrProtokoll[$intPid] = ($arrProtokoll[$intPid] ?? false) || '1' === (string) $arrMail['sent_state'];
 		}
 
+		// Wer die erste Beitragsrechnung (Text 7) für dieses Jahr schon bekommen hat,
+		// bekommt nicht noch Text 1 oder 2: Es ist dieselbe Rechnung
+		$arrErste = array();
+
+		foreach ($objDb->prepare("SELECT DISTINCT m.pid FROM tl_fernschach_spieler_mails m JOIN tl_fernschach_schreiben s ON s.id = m.schreiben WHERE s.regel = ? AND s.beitragsjahr = ? AND m.sent_state = '1'")->execute(self::ERSTE, $intJahr)->fetchEach('pid') as $intPid)
+		{
+			$arrErste[(int) $intPid] = true;
+		}
+
 		foreach ($arrZeilen as $i => $arrZeile)
 		{
 			$arrZeilen[$i]['beginn'] = (int) Helper::Mitgliedschaft($arrZeile['memberships'], 1);
@@ -117,7 +150,55 @@ final class Empfaenger
 			}
 		}
 
-		return self::einordnen($arrZeilen, $arrRechnungen, $arrProtokoll, (string) $arrVorlage['regel'], $intJahr, (int) $arrVorlage['einzugsdatum']);
+		return self::einordnen($arrZeilen, $arrRechnungen, $arrProtokoll, (string) $arrVorlage['regel'], $intJahr, (int) $arrVorlage['einzugsdatum'], $arrErste);
+	}
+
+	/**
+	 * Prüft, ob Contao die Schreiben einer Regel selbst verschickt.
+	 *
+	 * @param string $strRegel Die Regel der Vorlage
+	 *
+	 * @return bool true für Text 7 und die Wegbeschreibung ICCF
+	 */
+	public static function automatisch(string $strRegel): bool
+	{
+		return \in_array($strRegel, self::AUTOMATISCH, true);
+	}
+
+	/**
+	 * Liefert ein erfundenes Mitglied, an dem sich ein automatisches Schreiben zeigen lässt.
+	 *
+	 * Für Vorschau und Test-E-Mail: Automatische Schreiben haben keine
+	 * Empfängerliste. Die Daten sind ausgedacht — Beitritt zum 1. Juli des
+	 * Beitragsjahres, also mit halbem Beitrag.
+	 *
+	 * @param array<string, mixed> $arrVorlage Die Vorlage (regel, beitragsjahr)
+	 *
+	 * @return array<string, mixed>|null Ein Eintrag wie aus einordnen(), dazu rechnung;
+	 *                                   null bei Regeln mit Empfängerliste
+	 */
+	public static function muster(array $arrVorlage): ?array
+	{
+		if (!self::automatisch((string) ($arrVorlage['regel'] ?? '')))
+		{
+			return null;
+		}
+
+		$intJahr = (int) ($arrVorlage['beitragsjahr'] ?? 0) ?: (int) date('Y');
+		$intBeitritt = mktime(0, 0, 0, 7, 1, $intJahr);
+
+		return array
+		(
+			'spieler'     => array('id' => 0, 'memberId' => '12345', 'anrede' => 'Frau', 'titel' => '', 'sex' => 'w', 'vorname' => 'Erika', 'nachname' => 'Mustermann', 'strasse' => 'Musterweg 1', 'adresszusatz' => '', 'plz' => '12345', 'ort' => 'Musterstadt', 'beginn' => $intJahr * 10000 + 701),
+			'name'        => 'Mustermann, Erika (erfundenes Beispiel)',
+			'email'       => '',
+			'sepa'        => true,
+			'beitragCent' => (int) round(Aufnahme::jahresbeitraege()['erwachsen'] / 2),
+			'status'      => self::OFFEN,
+			'grund'       => '',
+			'hinweise'    => array(),
+			'rechnung'    => array('nummer' => Beitragsrechnung::nummer($intJahr, '12345'), 'datum' => time(), 'beitritt' => $intBeitritt),
+		);
 	}
 
 	/**
@@ -134,13 +215,16 @@ final class Empfaenger
 	 * @param string                           $strRegel      BEITRAG_SEPA oder BEITRAG_OHNE
 	 * @param int                              $intJahr       Das Beitragsjahr
 	 * @param int                              $intEinzug     Einzugsdatum als Zeitstempel; 0 = keins
+	 * @param array<int, bool>                 $arrErste      Je Spieler-ID true, wenn er die erste
+	 *                                                        Beitragsrechnung (Text 7) des Jahres schon
+	 *                                                        bekommen hat; er wird übersprungen
 	 *
 	 * @return array<int, array<string, mixed>> Je Kandidat: spieler (die Zeile), name,
 	 *         email, sepa, beitragCent, status, grund (bei UEBERSPRUNGEN) und hinweise
 	 *         (Liste von Texten). Spieler, die nach der Regel gar nicht in Frage
 	 *         kommen (Text 1 ohne Mandat, Text 2 mit), fehlen ganz
 	 */
-	public static function einordnen(array $arrZeilen, array $arrRechnungen, array $arrProtokoll, string $strRegel, int $intJahr, int $intEinzug): array
+	public static function einordnen(array $arrZeilen, array $arrRechnungen, array $arrProtokoll, string $strRegel, int $intJahr, int $intEinzug, array $arrErste = array()): array
 	{
 		$arrListe = array();
 		$intJahresbeginn = $intJahr * 10000 + 101;
@@ -183,6 +267,11 @@ final class Empfaenger
 			elseif (isset($arrProtokoll[$intId]))
 			{
 				$arrEintrag['status'] = $arrProtokoll[$intId] ? self::VERSENDET : self::FEHLER;
+			}
+			elseif (isset($arrErste[$intId]))
+			{
+				$arrEintrag['status'] = self::UEBERSPRUNGEN;
+				$arrEintrag['grund'] = 'hat die erste Beitragsrechnung '.$intJahr.' (Text 7) schon bekommen';
 			}
 			elseif ('' === $arrEintrag['email'])
 			{

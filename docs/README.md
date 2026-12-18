@@ -11,6 +11,7 @@
 * Erfassung von Mitgliedern und Nichtmitgliedern mit Geburtsdatum und Kontaktdaten
 * Verknüpfung mit Tabelle tl_member für Zuordnung von Frontend-Mitgliedern
 * Unterscheidung BdF-Mitglied oder nicht
+* Anträge auf Mitgliedschaft: Zustimmung des Vorstands, Mitgliedsnummer, Rückkehrer, Aufnahme mit erster Beitragsrechnung und Zugang ([Antrag auf Mitgliedschaft](BEITRITTSERKLAERUNG.md))
 
 ### Backend-Modul Turnierverwaltung
 

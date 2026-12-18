@@ -85,7 +85,7 @@ class Beitrittserklaerung extends Module
 		// index.php — genauso macht es das Formular des Contao-Kerns
 		$this->Template->action = Environment::get("indexFreeRequest");
 
-		// Eigene Gestaltung einbinden; ein Skript braucht das Formular nicht
+		// Eigene Gestaltung einbinden; das kleine Skript für die Felder Minderjähriger steht in der Vorlage
 		$GLOBALS['TL_CSS']['fernschach_formular'] = 'bundles/contaofernschach/css/fernschach_formular.css';
 
 		// Rückkehr von der Umleitung nach dem Absenden
@@ -147,7 +147,7 @@ class Beitrittserklaerung extends Module
 
 		if (!$intId)
 		{
-			$this->Template->fehlertext = 'Ihr Antrag ließ sich nicht speichern. Bitte versuchen Sie es später noch einmal oder wenden Sie sich an die Geschäftsstelle.';
+			$this->Template->fehlertext = 'Ihr Antrag ließ sich nicht speichern. Bitte versuchen Sie es später noch einmal oder wenden Sie sich an den Präsidenten.';
 
 			return;
 		}

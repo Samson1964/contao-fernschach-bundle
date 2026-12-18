@@ -44,6 +44,46 @@ $arrHinweise = array_filter($this->liste, static function (array $arrEintrag): b
 				</ul>
 			</div>
 		</div>
+	<?php elseif ($this->automatisch): ?>
+
+		<div class="tl_tbox cf">
+			<div class="widget clr">
+				<p class="tl_info">Dieses Schreiben verschickt Contao selbst, je an ein neues Mitglied, sobald es über <em>Mandat liegt vor – aufnehmen</em> aufgenommen wird. Einen Serienversand gibt es dafür nicht. Voraussetzung ist eine Test-E-Mail nach jeder Änderung der Vorlage. Was verschickt wurde, steht in den E-Mails des Mitglieds und im Protokoll seines Antrags.</p>
+			</div>
+		</div>
+
+		<form action="<?= $this->aktion ?>" id="fs_schreiben" class="tl_form" method="post" data-turbo="false">
+			<input type="hidden" name="FORM_SUBMIT" value="<?= $this->m($this->formular) ?>">
+			<input type="hidden" name="REQUEST_TOKEN" value="<?= $this->m($this->token) ?>">
+			<div class="tl_tbox cf">
+				<div class="widget w50 clr">
+					<h3><label for="ctrl_testAn">Test-E-Mail an</label></h3>
+					<input type="text" name="testAn" id="ctrl_testAn" class="tl_text" value="<?= $this->m($this->testAn) ?>">
+					<p class="tl_help tl_tip">Zeigt das Schreiben an einem erfundenen Mitglied.</p>
+				</div>
+				<div class="widget w50" style="padding-top:22px">
+					<button type="submit" name="aktion" value="test" class="tl_submit">Test-E-Mail schicken</button>
+				</div>
+				<div class="widget clr">
+					<?php if ((int) $this->vorlage['testversand'] > 0): ?>
+						<p class="tl_confirm">Test-E-Mail am <?= $this->m(date('d.m.Y \u\m H:i', (int) $this->vorlage['testversand'])) ?> an <?= $this->m($this->vorlage['testAn']) ?>. Die Vorlage ist freigegeben.</p>
+					<?php else: ?>
+						<p class="tl_error">Noch nicht freigegeben: Seit der letzten Änderung fehlt die Test-E-Mail. Bis dahin verschickt Contao dieses Schreiben nicht.</p>
+					<?php endif; ?>
+				</div>
+			</div>
+		</form>
+
+		<?php if ($this->nachricht): ?>
+			<div class="tl_tbox cf">
+				<div class="widget clr">
+					<h3>Vorschau am Beispiel von <?= $this->m($this->beispiel['name']) ?></h3>
+					<p><strong>Betreff:</strong> <?= $this->m($this->nachricht['betreff']) ?></p>
+					<div class="tl_preview" style="border:1px solid #ccc;padding:12px;background:#fff;color:#000"><?= $this->nachricht['html'] ?></div>
+				</div>
+			</div>
+		<?php endif; ?>
+
 	<?php elseif (!$this->liste): ?>
 		<div class="tl_tbox cf">
 			<div class="widget clr">
