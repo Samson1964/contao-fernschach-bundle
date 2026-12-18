@@ -1,5 +1,17 @@
 # Fernschach-Verwaltung Changelog
 
+## Version 2.20.0 (2026-12-18)
+
+* Add: **Serienschreiben zum Beitrag.** Neue Schaltfläche *Serienschreiben* in der Spielerliste mit Vorlagen für Text 1 (Mitglieder mit SEPA-Mandat Beitrag) und Text 2 (ohne Mandat). Empfänger und Betrag ergeben sich aus der Beitragsrechnung des Jahres im Beitragskonto (Verwendungszweck `Beitragsrechnung JJJJ`). Platzhalter `##anrede##`, `##vorname##`, `##nachname##`, `##mitgliedsnummer##`, `##mandatsreferenz##`, `##beitrag##`, `##beitragsjahr##`, `##einzugsdatum##`, `##glaeubiger_id##`, `##absenderblock##`; Anhang (PDF) und Antwortadresse je Vorlage
+* Add: Versand nur nach einer **Test-E-Mail** mit Anzahl und Summe; die Freigabe verfällt, wenn sich Anzahl oder Summe ändern oder die Vorlage gespeichert wird. Jede E-Mail einzeln, in Paketen zu höchstens 20, die Seite macht selbst weiter. Jedes Schreiben steht in den E-Mails des Spielers; wer bedient ist, bekommt keines doppelt. Gescheiterte lassen sich erneut senden
+* Add: Ausgeschlossen werden Verstorbene, Archivierte, Beitragsfreie (Gönner, Ehrenmitglied, Ehrenpräsident) und Mitglieder ohne Mitgliedschaft im Beitragsjahr, jeweils mit Grund. Bei Text 1 nennt die Versandseite, was die Lastschrift verhindern oder verändern würde (IBAN, Mandatsdatum, Saldo zum Einzugsdatum)
+* Add: **Bericht** nach dem Versand an die Adresse der Test-E-Mail, mit gescheiterten E-Mails und der Postliste der Mitglieder ohne E-Mail-Adresse (Name, Anschrift, Mitgliedsnummer, Beitrag, Mandat); die Postliste auch als Excel-Datei
+* Add: Einstellung *Absenderblock der Serienschreiben*, Benutzerrecht *Global: Serienschreiben versenden*
+* Change: **Je Mitglied und Beitragsjahr genau eine Beitragsrechnung.** *Buchungen importieren* überspringt eine Beitragsrechnung für ein Mitglied, das für das Jahr schon eine hat, auch aus derselben Datei, und nennt die Übersprungenen. Landet eine Beitragsrechnung im Hauptkonto, meldet der Import das als Fehler. Nach dem Import steht die Zahl der eingelesenen Buchungen in der Meldung
+* Fix: *Buchungen importieren* gab unter PHP 8 für jede Zeile Warnungen aus, wenn die Datei keine Spalten `typ`, `nachname` oder `vorname` hatte
+* Add: Tests für Beitragsrechnung, Platzhalter, Empfänger und Postliste; Anleitung [docs/SERIENSCHREIBEN.md](docs/SERIENSCHREIBEN.md)
+* Hinweis zum Update: `contao:migrate` legt die Tabelle `tl_fernschach_schreiben` an und ergänzt `tl_fernschach_spieler_mails` um die Spalte `schreiben`. Danach in den Einstellungen den Absenderblock eintragen, Benutzern ohne Administratorrechte das Recht *Serienschreiben versenden* geben und die Vorlagen für Text 1 und 2 anlegen
+
 ## Version 2.19.0 (2026-12-18)
 
 * Add: **Status für Anträge auf Mitgliedschaft.** Am Spieler neuer Abschnitt *Antrag auf Mitgliedschaft* mit *Status des Antrags* (eingegangen, aufgenommen, abgelehnt; auch im Filter), *Eingang des Antrags* und einem *Protokoll*, in dem jeder Statuswechsel und jede E-Mail zum Antrag mit Datum steht. Die Beitrittserklärung setzt den Status beim Absenden auf *eingegangen*, auch auf dem alten Weg über ein Contao-Formular

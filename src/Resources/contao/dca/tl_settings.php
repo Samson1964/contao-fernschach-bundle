@@ -19,7 +19,7 @@ use Contao\Backend;
  */
 $GLOBALS['TL_DCA']['tl_settings']['palettes']['__selector__'][] = 'fernschach_resetActive';
 $GLOBALS['TL_DCA']['tl_settings']['palettes']['__selector__'][] = 'fernschach_morgenmail';
-$GLOBALS['TL_DCA']['tl_settings']['palettes']['default'] .= ';{fernschach_legend:hide},fernschach_beitrittsformular,fernschach_resetActive,fernschach_memberDefault,fernschach_memberFernschach,fernschach_newsletter,fernschach_emailVon,fernschach_emailAdresse,fernschach_turnierdirektorName,fernschach_turnierdirektorEmail,fernschach_schatzmeisterName,fernschach_schatzmeisterEmail,fernschach_morgenmail,fernschach_hinweis_kontoauszug,fernschach_check_turnieranmeldung';
+$GLOBALS['TL_DCA']['tl_settings']['palettes']['default'] .= ';{fernschach_legend:hide},fernschach_beitrittsformular,fernschach_resetActive,fernschach_memberDefault,fernschach_memberFernschach,fernschach_newsletter,fernschach_emailVon,fernschach_emailAdresse,fernschach_turnierdirektorName,fernschach_turnierdirektorEmail,fernschach_schatzmeisterName,fernschach_schatzmeisterEmail,fernschach_morgenmail,fernschach_absenderblock,fernschach_hinweis_kontoauszug,fernschach_check_turnieranmeldung';
 $GLOBALS['TL_DCA']['tl_settings']['palettes']['default'] .= ';{fernschach_sepa_legend:hide},fernschach_sepa_name,fernschach_sepa_glaeubigerId,fernschach_sepa_iban,fernschach_sepa_bic';
 $GLOBALS['TL_DCA']['tl_settings']['subpalettes']['fernschach_resetActive'] = 'fernschach_resetRecords';
 $GLOBALS['TL_DCA']['tl_settings']['subpalettes']['fernschach_morgenmail'] = 'fernschach_morgenmailEmpfaenger';
@@ -265,6 +265,18 @@ $GLOBALS['TL_DCA']['tl_settings']['fields']['fernschach_morgenmail'] = array
 	(
 		'submitOnChange'      => true,
 		'tl_class'            => 'w50 clr m12',
+	),
+);
+
+// Absenderblock der Serienschreiben (Platzhalter ##absenderblock##), mehrzeilig
+$GLOBALS['TL_DCA']['tl_settings']['fields']['fernschach_absenderblock'] = array
+(
+	'label'                   => &$GLOBALS['TL_LANG']['tl_settings']['fernschach_absenderblock'],
+	'inputType'               => 'textarea',
+	'eval'                    => array
+	(
+		'decodeEntities'      => true,
+		'tl_class'            => 'clr',
 	),
 );
 

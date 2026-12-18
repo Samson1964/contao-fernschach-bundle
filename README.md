@@ -22,6 +22,7 @@ Entwickelt für und im Einsatz beim [Deutschen Fernschachbund (BdF)](https://www
 * [Cronjobs](#cronjobs)
 * [Import und Export](#import-und-export)
 * [Serienmails](#serienmails)
+* [Serienschreiben zum Beitrag](#serienschreiben-zum-beitrag)
 * [Beitrittserklärung](#beitrittserklärung)
 * [Datenbanktabellen](#datenbanktabellen)
 * [Umstieg von 1.9.x auf 2.0.0](#umstieg-von-19x-auf-200)
@@ -94,6 +95,7 @@ Alle Einstellungen stehen unter *System → Einstellungen* in der Legende
 | Name / E-Mail-Adresse Turnierdirektor | Empfänger der Mannschaftsmeldungen |
 | Name / E-Mail-Adresse Schatzmeister | Empfänger der Nachricht über einen Todesfall und über jeden neuen Antrag auf Mitgliedschaft. Fehlt die Adresse, unterbleibt die Nachricht und es entsteht ein Eintrag im Systemprotokoll |
 | Morgen-E-Mail verschicken / Empfänger der Morgen-E-Mail | Schaltet die tägliche E-Mail mit den offenen Anträgen ein, siehe [Anträge verfolgen](#anträge-verfolgen-status-morgen-e-mail-und-hinweis). Empfänger sind Präsident und Turnierdirektor, mehrere Adressen durch Komma getrennt |
+| Absenderblock der Serienschreiben | Text für den Platzhalter `##absenderblock##` unter den [Serienschreiben](#serienschreiben-zum-beitrag): Name, Funktion, Anschrift, Telefon, E-Mail, Webseite, Vereinsregister — je Angabe eine Zeile |
 | Hinweis Kontoauszug | Text, der im Frontend statt des Kontoauszugs erscheint, wenn der angemeldete Benutzer kein BdF-Mitglied ist |
 | Prüfungen bei Turnieranmeldungen | Welche Voraussetzungen eine Anmeldung oder Bewerbung erfüllen muss (siehe unten). Ohne Auswahl gelten alle Prüfungen |
 
@@ -158,6 +160,7 @@ Zusätzliche Schaltflächen in der Kopfzeile:
 | Spieler importieren | Spieler aus einer CSV-Datei anlegen oder ergänzen |
 | Buchungen importieren | Kontobuchungen aus einer CSV-Datei einlesen |
 | Buchungen verschieben | Buchungen zwischen den drei Konten aller Spieler sortieren |
+| Serienschreiben | Beitragsschreiben (Text 1 und 2) an alle Mitglieder mit Beitragsrechnung: Vorlagen, Test-E-Mail, Versand (siehe [Serienschreiben](#serienschreiben-zum-beitrag)) |
 | Serienmail-Empfänger setzen | Empfängerliste des gewählten Newsletter-Archivs aus den Spielerdaten aufbauen |
 | Mitgliedschaften prüfen | Sucht und bereinigt Datumsangaben in der falschen Schreibweise (siehe unten) |
 | Verstorbene prüfen | Zeigt Todesvermerke ohne Todestag und Verstorbene mit noch offener Mitgliedschaft (siehe unten) |
@@ -455,7 +458,7 @@ Die Erweiterung meldet zwei eigene Rechtegruppen an, die in Benutzern und
 Benutzergruppen gepflegt werden.
 
 **Spieler-Rechte** (`fernschach_spieler`): Anlegen, Importieren, Exportieren,
-Mehrfachbearbeitung, SEPA-Lastschrift erzeugen, Bearbeiten, Kopieren, Löschen,
+Mehrfachbearbeitung, SEPA-Lastschrift erzeugen, Serienschreiben versenden, Bearbeiten, Kopieren, Löschen,
 Buchungen anzeigen, Veröffentlichen-Status setzen, Infobox anzeigen,
 Fertig-Status setzen.
 
@@ -508,6 +511,13 @@ dem Spieler über seine Mitgliedsnummer zugeordnet; unbekannte Mitgliedsnummern
 legen einen neuen Spieler an. Anschließend empfiehlt sich *Buchungen
 verschieben*, damit Beitrags- und Nenngeldbuchungen in den richtigen Konten
 landen.
+
+Für die Sollstellung gilt **je Mitglied und Beitragsjahr genau eine
+Rechnung**: Eine Soll-Buchung mit dem Verwendungszweck `Beitragsrechnung JJJJ`
+im Beitragskonto wird übersprungen, wenn das Mitglied für das Jahr schon eine
+hat, auch aus derselben Datei. Die Meldung nach dem Import nennt die
+Übersprungenen; eine Beitragsrechnung, die im Hauptkonto landet, meldet sie als
+Fehler. Einzelheiten: [docs/SERIENSCHREIBEN.md](docs/SERIENSCHREIBEN.md).
 
 ### Spieler exportieren
 
@@ -578,6 +588,23 @@ Einstellungen gewählten Newsletter-Archivs aus den Spielerdaten aufgebaut. Ein
 `parseTemplate`-Hook ergänzt beim Newsletterversand die spielerbezogenen
 Platzhalter.
 
+## Serienschreiben zum Beitrag
+
+Schaltfläche **Serienschreiben** im Modul *Spieler*: verschickt die jährlichen
+Beitragsschreiben per E-Mail — Text 1 an die Mitglieder mit SEPA-Mandat
+Beitrag, Text 2 an die ohne. Wer ein Schreiben bekommt und mit welchem Betrag,
+ergibt sich aus der Beitragsrechnung des Jahres im Beitragskonto. Die Texte
+stehen als Vorlagen in der Datenbank, mit Platzhaltern wie `##anrede##`,
+`##beitrag##` und `##mandatsreferenz##`.
+
+Versendet wird erst nach einer Test-E-Mail mit Anzahl und Summe, jedes
+Schreiben einzeln und in Paketen; niemand bekommt eines doppelt. Jedes Schreiben
+steht danach in den E-Mails des Spielers. Zum Schluss kommt ein Bericht mit den
+gescheiterten E-Mails und der Postliste der Mitglieder ohne E-Mail-Adresse,
+die es auch als Excel-Datei gibt.
+
+Ablauf, Platzhalter und Regeln: [docs/SERIENSCHREIBEN.md](docs/SERIENSCHREIBEN.md).
+
 ## Beitrittserklärung
 
 Das Frontend-Modul **Beitrittserklärung** nimmt Aufnahmeanträge entgegen: Es
@@ -637,7 +664,8 @@ nachzubauen, prüft nichts und benachrichtigt niemanden.
 | `tl_fernschach_spieler_konto_beitrag` | Beitragskonto |
 | `tl_fernschach_spieler_konto_nenngeld` | Nenngeldkonto |
 | `tl_fernschach_spieler_titel` | Verliehene Titel |
-| `tl_fernschach_spieler_mails` | Verschickte E-Mails |
+| `tl_fernschach_spieler_mails` | Verschickte E-Mails, auch die Serienschreiben (Spalte `schreiben`) |
+| `tl_fernschach_schreiben` | Vorlagen der Serienschreiben |
 | `tl_fernschach_spieler_mailtemplates` | E-Mail-Vorlagen |
 | `tl_fernschach_turniere` | Turnierkategorien und Turniere |
 | `tl_fernschach_turniere_meldungen` | Anmeldungen |
@@ -701,6 +729,7 @@ mit einem Fehler abzubrechen.
 * [Meldungen zuweisen](docs/MELDUNGEN_ZUWEISEN.md)
 * [Beitrittserklärung](docs/BEITRITTSERKLAERUNG.md)
 * [SEPA-Lastschrift Beitrag und Nenngeld](docs/SEPA_LASTSCHRIFT.md)
+* [Serienschreiben zum Beitrag](docs/SERIENSCHREIBEN.md)
 * [Wartungsarbeiten](docs/WARTUNG.md)
 
 ## Lizenz

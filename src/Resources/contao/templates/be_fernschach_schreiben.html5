@@ -1,0 +1,182 @@
+<?php
+/**
+ * Backend-Vorlage: Serienschreiben versenden (Modul Spieler, key=schreiben,
+ * siehe Classes\Schreiben\Seite)
+ *
+ * Oben der Stand (Anzahl und Summe je Zustand), darunter die Knöpfe für
+ * Test-E-Mail und Versand, dann Hinweise, Übersprungene, Postliste und die
+ * Vorschau des Schreibens. Alle Werte kommen unmaskiert an und laufen durch
+ * $this->m(); nur die Vorschau ist fertiges HTML aus der Vorlage.
+ *
+ * Während eines Versands schickt ein kleines Skript das Formular für das
+ * nächste Paket von selbst ab. Ohne JavaScript bleibt der Knopf „Weiter“.
+ */
+$arrZahlen = $this->zahlen;
+$fnFilter = static function (array $arrListe, string $strStatus): array
+{
+	return array_filter($arrListe, static function (array $arrEintrag) use ($strStatus): bool { return $strStatus === $arrEintrag['status']; });
+};
+$arrHinweise = array_filter($this->liste, static function (array $arrEintrag): bool { return array() !== $arrEintrag['hinweise'] && 'uebersprungen' !== $arrEintrag['status']; });
+?>
+<div id="tl_buttons">
+	<a href="<?= $this->zurueck ?>" class="header_back" title="<?= $this->m($GLOBALS['TL_LANG']['MSC']['backBTTitle'] ?? 'Zurück') ?>" accesskey="b"><?= $this->m($GLOBALS['TL_LANG']['MSC']['backBT'] ?? 'Zurück') ?></a>
+</div>
+
+<?= $this->meldungen ?>
+
+<div class="tl_formbody_edit">
+	<h2 class="sub_headline">Serienschreiben: <?= $this->m(\Contao\StringUtil::decodeEntities($this->vorlage['name'])) ?></h2>
+
+	<div class="tl_tbox cf">
+		<div class="widget clr">
+			<p><?= $this->m($this->regel) ?> · Beitragsjahr <?= (int) $this->vorlage['beitragsjahr'] ?><?= $this->vorlage['einzugsdatum'] ? ' · Einzug '.$this->m(date('d.m.Y', (int) $this->vorlage['einzugsdatum'])) : '' ?><?= '' !== $this->anhang ? ' · Anhang '.$this->m($this->anhang) : '' ?></p>
+		</div>
+	</div>
+
+	<?php if ($this->maengel): ?>
+		<div class="tl_tbox cf">
+			<div class="widget clr">
+				<p class="tl_error">So lässt sich noch nicht versenden:</p>
+				<ul>
+					<?php foreach ($this->maengel as $strMangel): ?>
+						<li><?= $this->m($strMangel) ?></li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
+		</div>
+	<?php elseif (!$this->liste): ?>
+		<div class="tl_tbox cf">
+			<div class="widget clr">
+				<p class="tl_info">Für <?= (int) $this->vorlage['beitragsjahr'] ?> ist noch keine Beitragsrechnung gebucht, oder niemand erfüllt die Regel. Zuerst die Sollstellung über <em>Buchungen importieren</em> einlesen (Verwendungszweck „Beitragsrechnung <?= (int) $this->vorlage['beitragsjahr'] ?>“, Spalte <code>konto</code> = <code>b</code>).</p>
+			</div>
+		</div>
+	<?php else: ?>
+
+		<div class="tl_tbox cf">
+			<div class="widget clr">
+				<h3>Stand</h3>
+				<table class="tl_listing" style="width:auto">
+					<tr><td>Schreiben insgesamt</td><td style="text-align:right"><?= $arrZahlen['gesamt']['anzahl'] ?></td><td style="text-align:right"><?= $this->euro($arrZahlen['gesamt']['cent']) ?></td></tr>
+					<tr><td>per E-Mail verschickt</td><td style="text-align:right"><?= $arrZahlen['versendet']['anzahl'] ?></td><td style="text-align:right"><?= $this->euro($arrZahlen['versendet']['cent']) ?></td></tr>
+					<tr><td>per E-Mail noch offen</td><td style="text-align:right"><?= $arrZahlen['offen']['anzahl'] ?></td><td style="text-align:right"><?= $this->euro($arrZahlen['offen']['cent']) ?></td></tr>
+					<tr><td>gescheitert</td><td style="text-align:right"><?= $arrZahlen['fehler']['anzahl'] ?></td><td style="text-align:right"><?= $this->euro($arrZahlen['fehler']['cent']) ?></td></tr>
+					<tr><td>ohne E-Mail-Adresse (Post)</td><td style="text-align:right"><?= $arrZahlen['ohne_email']['anzahl'] ?></td><td style="text-align:right"><?= $this->euro($arrZahlen['ohne_email']['cent']) ?></td></tr>
+					<tr><td>übersprungen</td><td style="text-align:right"><?= $arrZahlen['uebersprungen']['anzahl'] ?></td><td></td></tr>
+				</table>
+			</div>
+		</div>
+
+		<form action="<?= $this->aktion ?>" id="fs_schreiben" class="tl_form" method="post" data-turbo="false">
+			<input type="hidden" name="FORM_SUBMIT" value="<?= $this->m($this->formular) ?>">
+			<input type="hidden" name="REQUEST_TOKEN" value="<?= $this->m($this->token) ?>">
+			<div class="tl_tbox cf">
+				<div class="widget w50 clr">
+					<h3><label for="ctrl_testAn">Test-E-Mail und Bericht an</label></h3>
+					<input type="text" name="testAn" id="ctrl_testAn" class="tl_text" value="<?= $this->m($this->testAn) ?>">
+					<p class="tl_help tl_tip">Der Präsident. Die Test-E-Mail zeigt das Schreiben am ersten Empfänger und darüber Anzahl und Summe. Nach dem Versand geht der Bericht mit der Postliste an dieselbe Adresse.</p>
+				</div>
+				<div class="widget w50" style="padding-top:22px">
+					<button type="submit" name="aktion" value="test" class="tl_submit">Test-E-Mail schicken</button>
+				</div>
+				<div class="widget clr">
+					<?php if ($this->freigegeben): ?>
+						<p class="tl_confirm">Test-E-Mail am <?= $this->m(date('d.m.Y \u\m H:i', (int) $this->vorlage['testversand'])) ?> an <?= $this->m($this->vorlage['testAn']) ?>. Der Versand ist freigegeben.</p>
+					<?php elseif ($this->standGeaendert): ?>
+						<p class="tl_error">Seit der Test-E-Mail haben sich Empfänger oder Beträge geändert, oder die Vorlage wurde bearbeitet. Bitte erneut testen.</p>
+					<?php else: ?>
+						<p class="tl_info">Versenden lässt sich erst nach der Test-E-Mail.</p>
+					<?php endif; ?>
+					<?php if ($arrZahlen['offen']['anzahl'] > 0): ?>
+						<button type="submit" name="aktion" value="senden" class="tl_submit"<?= $this->freigegeben ? ' onclick="return confirm(\'Jetzt '.$arrZahlen['offen']['anzahl'].' Schreiben einzeln per E-Mail verschicken?\')"' : ' disabled' ?>>An <?= $arrZahlen['offen']['anzahl'] ?> Empfänger versenden</button>
+					<?php endif; ?>
+					<?php if ($arrZahlen['fehler']['anzahl'] > 0): ?>
+						<button type="submit" name="aktion" value="wiederholen" class="tl_submit">Fehlgeschlagene erneut senden (<?= $arrZahlen['fehler']['anzahl'] ?>)</button>
+					<?php endif; ?>
+					<?php if ($arrZahlen['ohne_email']['anzahl'] > 0): ?>
+						<button type="submit" name="aktion" value="postliste" class="tl_submit">Postliste als Excel (<?= $arrZahlen['ohne_email']['anzahl'] ?>)</button>
+					<?php endif; ?>
+				</div>
+			</div>
+		</form>
+
+		<?php if ($this->weiter): ?>
+			<form action="<?= $this->aktion ?>" id="fs_weiter" class="tl_form" method="post" data-turbo="false">
+				<input type="hidden" name="FORM_SUBMIT" value="<?= $this->m($this->formular) ?>">
+				<input type="hidden" name="REQUEST_TOKEN" value="<?= $this->m($this->token) ?>">
+				<input type="hidden" name="aktion" value="senden">
+				<div class="tl_tbox cf">
+					<div class="widget clr">
+						<p class="tl_info">Das nächste Paket geht gleich hinaus. Zum Anhalten die Seite verlassen; ein neuer Klick auf „versenden“ macht später weiter, ohne jemandem doppelt zu schreiben.</p>
+						<button type="submit" class="tl_submit">Weiter</button>
+					</div>
+				</div>
+			</form>
+			<script>setTimeout(function () { document.getElementById('fs_weiter').submit(); }, 1500);</script>
+		<?php endif; ?>
+
+		<?php if ($arrHinweise): ?>
+			<div class="tl_tbox cf">
+				<div class="widget clr">
+					<h3>Hinweise (<?= count($arrHinweise) ?>) — vor dem Einzug klären</h3>
+					<table class="tl_listing">
+						<?php foreach ($arrHinweise as $arrEintrag): ?>
+							<tr><td><?= $this->m($arrEintrag['name']) ?> (<?= $this->m($arrEintrag['spieler']['memberId']) ?>)</td><td><?= $this->m(implode('; ', $arrEintrag['hinweise'])) ?></td></tr>
+						<?php endforeach; ?>
+					</table>
+				</div>
+			</div>
+		<?php endif; ?>
+
+		<?php if ($arrFehler = $fnFilter($this->liste, 'fehler')): ?>
+			<div class="tl_tbox cf">
+				<div class="widget clr">
+					<h3>Gescheitert (<?= count($arrFehler) ?>)</h3>
+					<p class="tl_help tl_tip">Den Grund zeigen die E-Mails des Spielers.</p>
+					<table class="tl_listing">
+						<?php foreach ($arrFehler as $arrEintrag): ?>
+							<tr><td><?= $this->m($arrEintrag['name']) ?> (<?= $this->m($arrEintrag['spieler']['memberId']) ?>)</td><td><?= $this->m($arrEintrag['email']) ?></td></tr>
+						<?php endforeach; ?>
+					</table>
+				</div>
+			</div>
+		<?php endif; ?>
+
+		<?php if ($arrOhne = $fnFilter($this->liste, 'ohne_email')): ?>
+			<div class="tl_tbox cf">
+				<div class="widget clr">
+					<h3>Ohne E-Mail-Adresse (<?= count($arrOhne) ?>) — per Post</h3>
+					<table class="tl_listing">
+						<tr><th class="tl_folder_tlist">Name</th><th class="tl_folder_tlist">Anschrift</th><th class="tl_folder_tlist">Mitgliedsnummer</th><th class="tl_folder_tlist" style="text-align:right">Beitrag</th><th class="tl_folder_tlist">Mandat</th></tr>
+						<?php foreach ($arrOhne as $arrEintrag): ?>
+							<tr><td><?= $this->m($arrEintrag['name']) ?></td><td><?= $this->m($this->anschrift($arrEintrag['spieler'])) ?></td><td><?= $this->m($arrEintrag['spieler']['memberId']) ?></td><td style="text-align:right"><?= $this->euro($arrEintrag['beitragCent']) ?></td><td><?= $arrEintrag['sepa'] ? 'ja' : 'nein' ?></td></tr>
+						<?php endforeach; ?>
+					</table>
+				</div>
+			</div>
+		<?php endif; ?>
+
+		<?php if ($arrUebersprungen = $fnFilter($this->liste, 'uebersprungen')): ?>
+			<div class="tl_tbox cf">
+				<div class="widget clr">
+					<h3>Übersprungen (<?= count($arrUebersprungen) ?>)</h3>
+					<table class="tl_listing">
+						<?php foreach ($arrUebersprungen as $arrEintrag): ?>
+							<tr><td><?= $this->m($arrEintrag['name']) ?> (<?= $this->m($arrEintrag['spieler']['memberId']) ?>)</td><td><?= $this->m($arrEintrag['grund']) ?></td></tr>
+						<?php endforeach; ?>
+					</table>
+				</div>
+			</div>
+		<?php endif; ?>
+
+		<?php if ($this->nachricht): ?>
+			<div class="tl_tbox cf">
+				<div class="widget clr">
+					<h3>Vorschau am Beispiel von <?= $this->m($this->beispiel['name']) ?> (<?= $this->m($this->beispiel['email'] ?: 'ohne E-Mail') ?>)</h3>
+					<p><strong>Betreff:</strong> <?= $this->m($this->nachricht['betreff']) ?></p>
+					<div class="tl_preview" style="border:1px solid #ccc;padding:12px;background:#fff;color:#000"><?= $this->nachricht['html'] ?></div>
+				</div>
+			</div>
+		<?php endif; ?>
+
+	<?php endif; ?>
+</div>

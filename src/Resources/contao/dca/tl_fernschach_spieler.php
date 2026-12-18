@@ -95,6 +95,14 @@ $GLOBALS['TL_DCA']['tl_fernschach_spieler'] = array
 				'icon'                => 'bundles/contaofernschach/images/sepa_on.png',
 				'attributes'          => 'onclick="Backend.getScrollOffset();"',
 			),
+			// Vorlagen der Serienschreiben (Text 1 und 2) mit Test-E-Mail und Versand
+			'schreiben' => array
+			(
+				'label'               => &$GLOBALS['TL_LANG']['tl_fernschach_spieler']['schreiben'],
+				'href'                => 'table=tl_fernschach_schreiben',
+				'icon'                => 'bundles/contaofernschach/images/email_senden.png',
+				'attributes'          => 'onclick="Backend.getScrollOffset();"',
+			),
 			'setNewsletter' => array
 			(
 				'label'               => &$GLOBALS['TL_LANG']['tl_fernschach_spieler']['setNewsletter'],
@@ -1968,6 +1976,7 @@ class tl_fernschach_spieler extends Backend
 		if(!$this->User->hasAccess('import', 'fernschach_spieler')) unset($GLOBALS['TL_DCA']['tl_fernschach_spieler']['list']['global_operations']['importSpieler']);
 		if(!$this->User->hasAccess('export', 'fernschach_spieler')) unset($GLOBALS['TL_DCA']['tl_fernschach_spieler']['list']['global_operations']['exportXLS']);
 		if(!$this->User->hasAccess('sepa', 'fernschach_spieler')) unset($GLOBALS['TL_DCA']['tl_fernschach_spieler']['list']['global_operations']['exportSEPA']);
+		if(!$this->User->hasAccess('schreiben', 'fernschach_spieler')) unset($GLOBALS['TL_DCA']['tl_fernschach_spieler']['list']['global_operations']['schreiben']);
 		if(!$this->User->hasAccess('all', 'fernschach_spieler')) unset($GLOBALS['TL_DCA']['tl_fernschach_spieler']['list']['global_operations']['all']);
 		if(!$this->User->hasAccess('create', 'fernschach_spieler')) $GLOBALS['TL_DCA']['tl_fernschach_spieler']['config']['closed'] = true;
 

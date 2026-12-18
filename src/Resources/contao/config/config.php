@@ -36,6 +36,7 @@ $GLOBALS['BE_MOD']['fernschach'] = array
 			'tl_fernschach_spieler_konto_beitrag',
 			'tl_fernschach_spieler_konto_nenngeld',
 			'tl_fernschach_spieler_titel',
+			'tl_fernschach_schreiben',
 		),
 		'exportXLS'           => array('Schachbulle\ContaoFernschachBundle\Classes\Export', 'exportXLS'),
 		'exportSEPA'          => array('Schachbulle\ContaoFernschachBundle\Classes\Sepa\Seite', 'exportSEPA'),
@@ -50,6 +51,7 @@ $GLOBALS['BE_MOD']['fernschach'] = array
 		'pruefeMitgliedschaften' => array('Schachbulle\ContaoFernschachBundle\Classes\Mitgliedschaftsdaten', 'run'),
 		'pruefeVerstorbene' => array('Schachbulle\ContaoFernschachBundle\Classes\Todesfall', 'run'),
 		'morgenmail'          => array('Schachbulle\ContaoFernschachBundle\Classes\Antraege', 'vonHand'),
+		'schreiben'           => array('Schachbulle\ContaoFernschachBundle\Classes\Schreiben\Seite', 'versand'),
 	),
 	'fernschach-turniere'     => array
 	(

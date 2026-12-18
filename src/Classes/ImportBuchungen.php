@@ -14,6 +14,7 @@ use Contao\Input;
 use Contao\Message;
 use Contao\StringUtil;
 use Contao\System;
+use Schachbulle\ContaoFernschachBundle\Classes\Schreiben\Beitragsrechnung;
 
 /**
  * Class ImportBuchungen
@@ -21,12 +22,37 @@ use Contao\System;
 class ImportBuchungen extends Backend
 {
 
+	/**
+	 * Legt den Import an, ohne den Elternkonstruktor aufzurufen.
+	 *
+	 * Backend::__construct() würde den Benutzer importieren und die Datenbank
+	 * verbinden; beides holt run() bei Bedarf selbst, daher bleibt der
+	 * Konstruktor leer.
+	 */
 	function __construct()
 	{
 	}
 
 	/**
-	 * Importiert eine Buchungsliste
+	 * Importiert eine Buchungsliste aus einer oder mehreren CSV-Dateien.
+	 *
+	 * Zeigt ohne Absendung das Upload-Formular. Nach dem Absenden wird jede
+	 * Zeile dem Spieler über Mitgliedsnummer (bzw. Name) zugeordnet und als
+	 * Buchung ins Haupt-, Beitrags- oder Nenngeldkonto geschrieben (Spalte
+	 * konto); eine Zeile mit id überschreibt die vorhandene Buchung.
+	 *
+	 * Seit 2.20.0 gilt die Regel des Präsidenten „je Mitglied und
+	 * Beitragsjahr genau eine Rechnung“: Eine neue Soll-Buchung mit dem
+	 * Verwendungszweck „Beitragsrechnung JJJJ“ im Beitragskonto wird
+	 * übersprungen, wenn das Mitglied für das Jahr schon eine hat — auch aus
+	 * einer früheren Zeile derselben Datei. So schadet es nicht, die
+	 * Sollstellung versehentlich zweimal einzulesen, und wer zum 1. Januar
+	 * eintritt, bekommt neben seiner ersten Rechnung keine zweite.
+	 * Beitragsrechnungen, die im Hauptkonto landen, werden gemeldet: Die
+	 * Serienschreiben suchen sie im Beitragskonto.
+	 *
+	 * @return string Das Formular; nach dem Import leitet die Methode zurück
+	 *                zur Liste (Ausnahme von Contao), die Meldungen stehen dort
 	 */
 	public function run()
 	{
@@ -81,6 +107,8 @@ class ImportBuchungen extends Backend
 				$record_count = 0;
 				$neu_count = 0;
 				$update_count = 0;
+				$arrUebersprungen = array(); // Beitragsrechnungen, die es für das Jahr schon gab
+				$intImHauptkonto = 0; // Beitragsrechnungen ohne Spalte konto=b
 				$kopf = array(); // Nimmt die Spaltennamen aus Zeile 1 auf
 				$start = microtime(true);
 
@@ -155,7 +183,7 @@ class ImportBuchungen extends Backend
 							}
 
 							// Kontotyp setzen
-							if($set['konto'])
+							if(!empty($set['konto']))
 							{
 								switch($set['konto'])
 								{
@@ -169,7 +197,10 @@ class ImportBuchungen extends Backend
 								$konto = '';
 							}
 
-							// Buchungsbetrag und -typ ggfs. korrigieren
+							// Buchungsbetrag und -typ ggfs. korrigieren. Fehlende Spalten gelten als
+							// leer; unter PHP 8 gäbe sonst jede Zeile Warnungen (die Sollstellung
+							// kommt meist ohne typ, nachname und vorname)
+							$set['typ'] = $set['typ'] ?? '';
 							if($set['typ'])
 							{
 								// Vorzeichen entfernen, da Buchungstyp gesetzt ist
@@ -195,7 +226,7 @@ class ImportBuchungen extends Backend
 
 							// memberId, nachname, vorname, memberInternationalId in eine pid auflösen
 							if(!isset($set['memberInternationalId'])) $set['memberInternationalId'] = '';
-							$set['pid'] = self::getSpielerId($set['memberId'], $set['nachname'], $set['vorname'], $set['memberInternationalId']);
+							$set['pid'] = self::getSpielerId($set['memberId'] ?? '', $set['nachname'] ?? '', $set['vorname'] ?? '', $set['memberInternationalId']);
 							// Felder löschen, da in tl_fernschach_spieler_konto unerwünscht
 							unset($set['konto']);
 							unset($set['memberId']);
@@ -219,6 +250,24 @@ class ImportBuchungen extends Backend
 
 							$set['tstamp'] = time(); // Änderungsdatum setzen
 							$set['importDate'] = $importdatum; // Importzeitpunkt setzen
+
+							// Je Mitglied und Beitragsjahr genau eine Beitragsrechnung
+							$intRechnungsjahr = Beitragsrechnung::jahrAus($set['verwendungszweck'] ?? '');
+
+							if($set['pid'] && !isset($set['id']) && null !== $intRechnungsjahr && 's' === $set['typ'])
+							{
+								if('_beitrag' === $konto && Beitragsrechnung::vorhanden((int) $set['pid'], $intRechnungsjahr))
+								{
+									$arrUebersprungen[] = self::spielerName((int) $set['pid']).' ('.$intRechnungsjahr.')';
+									$record_count++;
+									continue;
+								}
+
+								if('' === $konto)
+								{
+									$intImHauptkonto++;
+								}
+							}
 
 							if($set['pid'])
 							{
@@ -253,7 +302,19 @@ class ImportBuchungen extends Backend
 				}
 
 				$dauer = sprintf('%f0.4', microtime(true) - $start);
-				Scope::log('Buchungsimport aus Datei '.$objFile->name.' - '.($neu_count+$update_count).' Datensätze - '.$neu_count.' neu, '.$update_count.' überschrieben - Dauer: '.$dauer.'s', __METHOD__, ContaoContext::GENERAL);
+				Scope::log('Buchungsimport aus Datei '.$objFile->name.' - '.($neu_count+$update_count).' Datensätze - '.$neu_count.' neu, '.$update_count.' überschrieben, '.count($arrUebersprungen).' Beitragsrechnungen übersprungen - Dauer: '.$dauer.'s', __METHOD__, ContaoContext::GENERAL);
+
+				Message::addConfirmation($objFile->name.': '.$neu_count.' Buchungen eingelesen.');
+
+				if($arrUebersprungen)
+				{
+					Message::addInfo(count($arrUebersprungen).' Beitragsrechnungen übersprungen, weil es für das Jahr schon eine gibt: '.implode(', ', array_slice($arrUebersprungen, 0, 30)).(count($arrUebersprungen) > 30 ? ' …' : ''));
+				}
+
+				if($intImHauptkonto)
+				{
+					Message::addError($intImHauptkonto.' Beitragsrechnungen stehen jetzt im Hauptkonto. Die Serienschreiben suchen sie im Beitragskonto: in der Datei die Spalte konto mit dem Wert b angeben oder die Buchungen verschieben.');
+				}
 			}
 
 			// Cookie setzen und zurückkehren zur Adressenliste (key=import aus URL entfernen)
@@ -300,6 +361,18 @@ class ImportBuchungen extends Backend
 
 	}
 
+	/**
+	 * Prüft, ob eine Zeichenkette gültiges UTF-8 ist.
+	 *
+	 * Geht die Bytes einzeln durch und prüft die Folgebytes jeder
+	 * Mehrbytefolge; überlange Kodierungen (C0, C1) und Werte jenseits von
+	 * U+10FFFF (ab F5) gelten als ungültig. Der Import ruft die Methode derzeit
+	 * nicht auf; sie bleibt für Dateien in Windows-1252 stehen.
+	 *
+	 * @param string $str Der zu prüfende Text, etwa eine Zeile der CSV-Datei
+	 *
+	 * @return bool true bei gültigem UTF-8 (auch bei reinem ASCII), sonst false
+	 */
 	public function is_utf8($str)
 	{
 	    $strlen = strlen($str);
@@ -315,6 +388,25 @@ class ImportBuchungen extends Backend
 	                return false; // ungültiges UTF-8-Zeichen
 	    }
 	    return true; // kein ungültiges UTF-8-Zeichen gefunden
+	}
+
+	/**
+	 * Liefert Name und Mitgliedsnummer eines Spielers für eine Meldung.
+	 *
+	 * @param int $intId ID des Spielers
+	 *
+	 * @return string Etwa „Muster, Max (12345)“; die ID, wenn es den Spieler nicht gibt
+	 */
+	private static function spielerName(int $intId): string
+	{
+		$objSpieler = Database::getInstance()->prepare("SELECT nachname, vorname, memberId FROM tl_fernschach_spieler WHERE id = ?")->execute($intId);
+
+		if (!$objSpieler->numRows)
+		{
+			return 'ID '.$intId;
+		}
+
+		return trim($objSpieler->nachname.', '.$objSpieler->vorname, ', ').' ('.$objSpieler->memberId.')';
 	}
 
 	/**
@@ -501,6 +593,17 @@ class ImportBuchungen extends Backend
 		return 'z10000';
 	}
 
+	/**
+	 * Entfernt eine UTF-8-Byte-Order-Mark am Anfang des Textes.
+	 *
+	 * Excel speichert CSV-Dateien als „CSV UTF-8“ mit BOM; ohne diese Bereinigung
+	 * hieße die erste Spalte der Kopfzeile nicht „konto“, sondern BOM + „konto“,
+	 * und die Spalte würde nicht erkannt.
+	 *
+	 * @param string $text Eine Zeile der Datei; eine BOM kann nur die erste tragen
+	 *
+	 * @return string Der Text ohne BOM; unverändert, wenn keine da war
+	 */
 	function remove_utf8_bom($text)
 	{
 		$bom = pack('H*','EFBBBF');

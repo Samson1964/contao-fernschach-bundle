@@ -186,6 +186,7 @@ $GLOBALS['TL_LANG']['tl_fernschach_spieler']['nenngeldkonto'] = array('Nenngeldk
 
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['importSpieler'] = array('Import Spieler', 'Neue Spieler importieren bzw. alte Spieler ergänzen');
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['exportXLS'] = array('Export Spieler', 'Excel-Export der ausgewählten Spieler');
+$GLOBALS['TL_LANG']['tl_fernschach_spieler']['schreiben'] = array('Serienschreiben', 'Beitragsschreiben (Text 1 und 2) an alle Mitglieder mit Beitragsrechnung: Vorlagen, Test-E-Mail und Versand');
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['exportSEPA'] = array('SEPA-Lastschrift', 'Sammellastschrift Beitrag oder Nenngeld als SEPA-XML (pain.008) für StarMoney erzeugen');
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['setNewsletter'] = array('Serienmail', 'Aktuelle Spielerliste in Serienmail-Newsletter-Archiv exportieren.');
 // Der zweite Wert ist nicht nur der Tooltip der Schaltfläche: Contao hängt

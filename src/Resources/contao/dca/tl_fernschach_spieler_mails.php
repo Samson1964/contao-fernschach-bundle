@@ -255,6 +255,12 @@ $GLOBALS['TL_DCA']['tl_fernschach_spieler_mails'] = array
 			),
 			'sql'                     => "char(1) NOT NULL default ''"
 		),
+		// ID der Vorlage, wenn die E-Mail ein Serienschreiben war (Classes\Schreiben\Versand);
+		// daran erkennt der Versand, wer schon bedient ist
+		'schreiben' => array
+		(
+			'sql'                     => "int(10) unsigned NOT NULL default '0'"
+		),
 		'sent_date' => array
 		(
 			'label'                   => &$GLOBALS['TL_LANG']['tl_fernschach_spieler_mails']['sent_date'],
