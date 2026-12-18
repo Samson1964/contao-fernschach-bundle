@@ -1,5 +1,9 @@
 # Fernschach-Verwaltung Changelog
 
+## Version 2.20.1 (2026-12-18)
+
+* Fix: Das Feld *Einzugsdatum* der Serienschreiben war ohne Eintrag mit 01.01.1970 vorbelegt, etwa bei Text 2. Es bleibt jetzt leer, auch bei schon gespeicherten Vorlagen
+
 ## Version 2.20.0 (2026-12-18)
 
 * Add: **Serienschreiben zum Beitrag.** Neue Schaltfläche *Serienschreiben* in der Spielerliste mit Vorlagen für Text 1 (Mitglieder mit SEPA-Mandat Beitrag) und Text 2 (ohne Mandat). Empfänger und Betrag ergeben sich aus der Beitragsrechnung des Jahres im Beitragskonto (Verwendungszweck `Beitragsrechnung JJJJ`). Platzhalter `##anrede##`, `##vorname##`, `##nachname##`, `##mitgliedsnummer##`, `##mandatsreferenz##`, `##beitrag##`, `##beitragsjahr##`, `##einzugsdatum##`, `##glaeubiger_id##`, `##absenderblock##`; Anhang (PDF) und Antwortadresse je Vorlage

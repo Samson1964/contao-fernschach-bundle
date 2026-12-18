@@ -154,6 +154,10 @@ $GLOBALS['TL_DCA']['tl_fernschach_schreiben'] = array
 			'label'                   => &$GLOBALS['TL_LANG']['tl_fernschach_schreiben']['einzugsdatum'],
 			'exclude'                 => true,
 			'inputType'               => 'text',
+			'load_callback'           => array
+			(
+				array('Schachbulle\ContaoFernschachBundle\Classes\Schreiben\Vorlagen', 'datumLeer'),
+			),
 			'eval'                    => array('rgxp'=>'date', 'datepicker'=>true, 'tl_class'=>'w50 wizard'),
 			'sql'                     => "int(10) unsigned NOT NULL default '0'"
 		),
