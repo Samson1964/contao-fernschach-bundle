@@ -84,12 +84,68 @@ einzeln am jeweiligen Feld. Alle Eingaben bleiben stehen.
 4. Der **Antragsteller** bekommt eine Eingangsbestätigung, sofern er eine
    E-Mail-Adresse angegeben hat.
 5. Der Vorgang steht im **Systemprotokoll**.
+6. Der Datensatz bekommt den Status **Antrag eingegangen** mit Eingangsdatum.
+   Eingang, Nachricht und Bestätigung stehen mit Uhrzeit in seinem
+   **Protokoll**. Ab jetzt erscheint der Antrag in der Morgen-E-Mail, siehe
+   unten.
 
 Anschließend wird auf dieselbe Seite mit `send=1` umgeleitet und dort die
 Bestätigung gezeigt. Ohne diese Umleitung landet der Absender wieder im
 ausgefüllten Formular, und ein Neuladen der Seite schickt den Antrag ein
 zweites Mal ab — genau das war beim Meldeformular jahrelang die Ursache für
 Mehrfachmeldungen.
+
+## Status, Protokoll und Morgen-E-Mail
+
+Etappe 1 des Mitgliederablaufs: Kein Antrag soll liegen bleiben, weil niemand
+nachschaut.
+
+### Status
+
+Am Spieler steht ganz oben der Abschnitt **Antrag auf Mitgliedschaft** mit
+drei Feldern:
+
+| Feld | Bedeutung |
+| --- | --- |
+| Status des Antrags | *Antrag eingegangen* (offen), *Aufgenommen* oder *Abgelehnt*; leer bei Bestandsmitgliedern. Auch im Filter der Spielerliste |
+| Eingang des Antrags | Wird beim Absenden gesetzt. Wer einen älteren Antrag von Hand auf *eingegangen* setzt und kein Datum einträgt, bekommt den heutigen Tag |
+| Protokoll | Jeder Statuswechsel mit Benutzer und jede E-Mail zum Antrag, mit Datum und Uhrzeit. Nur Anzeige, wird automatisch geführt |
+
+Bei offenen Anträgen ist der Abschnitt aufgeklappt, sonst zugeklappt.
+Anträge, die vor dieser Version eingegangen sind, haben keinen Status; wer sie
+in der Morgen-E-Mail sehen will, setzt sie von Hand auf *Antrag eingegangen*.
+
+Die Felder sind wie die übrigen Spielerfelder nur für Administratoren sofort
+sichtbar. Andere Benutzergruppen brauchen sie unter *Erlaubte Felder*.
+
+### Morgen-E-Mail
+
+Einzurichten in *System → Einstellungen → Fernschach-Verwaltung*: Häkchen
+**Morgen-E-Mail verschicken** und darunter die **Empfänger**, mehrere Adressen
+durch Komma getrennt. Jeder Empfänger bekommt eine eigene E-Mail.
+
+* Verschickt wird täglich ab 8 Uhr, aber **nur, wenn ein Antrag offen ist**.
+* Je Antrag stehen darin nur **Name, Eingangsdatum und ein Link** ins Backend,
+  keine Bank- oder Geburtsdaten.
+* Anträge der letzten 24 Stunden sind als **neu** markiert, Anträge, die
+  **länger als drei Tage** offen sind, rot mit der Zahl der Tage.
+* Pünktlich um 8 Uhr kommt die E-Mail nur, wenn auf dem Server ein Zeitplan
+  `contao:cron` jede Minute aufruft. Sonst löst der erste Seitenaufruf nach
+  8 Uhr den Versand aus.
+* Über **Morgen-E-Mail senden** in der Spielerliste geht sie sofort hinaus,
+  auch wenn das Häkchen in den Einstellungen fehlt — etwa zum Ausprobieren.
+* Jeder Versand steht im Systemprotokoll, ein fehlgeschlagener als Fehler.
+
+Die Links in der E-Mail brauchen die Adresse der Webseite. Läuft der Versand
+über einen Seitenaufruf, kommt sie aus dieser Anfrage, über die Kommandozeile
+aus der Domain des Startpunkts.
+
+### Hinweis im Backend
+
+Auf der Startseite des Backends steht derselbe Stand, etwa „2 offene Anträge
+auf Mitgliedschaft, davon 1 neu“, mit Links auf die Anträge. Ihn sehen alle,
+die das Modul *Spieler* benutzen dürfen. Ist ein Antrag länger als drei Tage
+offen, ist der Hinweis rot.
 
 ## Der alte Weg
 
@@ -103,7 +159,8 @@ Neu einrichten sollte man ihn nicht mehr: Er verlangt, neunzehn Felder mit
 genau den richtigen Feldnamen nachzubauen, und ein umbenanntes Feld fällt
 niemandem auf — der Datensatz entsteht trotzdem, nur eben ohne diesen Wert.
 Auch die Prüfungen, die Benachrichtigung des Schatzmeisters und die Bestätigung
-gibt es dort nicht.
+gibt es dort nicht. Status und Eingangsdatum setzt er seit Version 2.19.0
+aber ebenfalls, damit auch diese Anträge in der Morgen-E-Mail erscheinen.
 
 Wer umstellt, entfernt das Formular aus den Einstellungen und ersetzt es auf
 der Seite durch das Frontend-Modul.

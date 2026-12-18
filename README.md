@@ -92,7 +92,8 @@ Alle Einstellungen stehen unter *System → Einstellungen* in der Legende
 | Serienmail-Verteiler | Newsletter-Archiv, dessen Empfängerliste für Serienmails benutzt wird |
 | E-Mail-Absender / E-Mail-Adresse | Absender aller automatisch verschickten E-Mails |
 | Name / E-Mail-Adresse Turnierdirektor | Empfänger der Mannschaftsmeldungen |
-| Name / E-Mail-Adresse Schatzmeister | Empfänger der Nachricht über einen Todesfall. Fehlt die Adresse, unterbleibt die Nachricht und es entsteht ein Eintrag im Systemprotokoll |
+| Name / E-Mail-Adresse Schatzmeister | Empfänger der Nachricht über einen Todesfall und über jeden neuen Antrag auf Mitgliedschaft. Fehlt die Adresse, unterbleibt die Nachricht und es entsteht ein Eintrag im Systemprotokoll |
+| Morgen-E-Mail verschicken / Empfänger der Morgen-E-Mail | Schaltet die tägliche E-Mail mit den offenen Anträgen ein, siehe [Anträge verfolgen](#anträge-verfolgen-status-morgen-e-mail-und-hinweis). Empfänger sind Präsident und Turnierdirektor, mehrere Adressen durch Komma getrennt |
 | Hinweis Kontoauszug | Text, der im Frontend statt des Kontoauszugs erscheint, wenn der angemeldete Benutzer kein BdF-Mitglied ist |
 | Prüfungen bei Turnieranmeldungen | Welche Voraussetzungen eine Anmeldung oder Bewerbung erfüllen muss (siehe unten). Ohne Auswahl gelten alle Prüfungen |
 
@@ -478,6 +479,12 @@ der Contao-Cron eingerichtet ist.
 | Mitgliedschaftsende | täglich | Beendet zum Vortag ausgelaufene Mitgliedschaften |
 | Streichung | täglich | Hält Streichungsdatum und Mitgliedschaftsende widerspruchsfrei |
 | Todesfallprüfung | täglich | Beendet die Mitgliedschaft Verstorbener mit dem Todestag und meldet Todesvermerke ohne Todestag |
+| Morgen-E-Mail | täglich ab 8 Uhr (`0 8 * * *`) | Schickt die offenen Anträge auf Mitgliedschaft an die Empfänger aus den Einstellungen, nur wenn etwas offen ist und das Häkchen *Morgen-E-Mail verschicken* gesetzt ist |
+
+Pünktlich zur angegebenen Zeit laufen die Aufträge nur, wenn auf dem Server ein
+Zeitplan `contao:cron` jede Minute aufruft. Ohne ihn stößt der nächste
+Seitenaufruf sie an; die Morgen-E-Mail kommt dann eben erst mit dem ersten
+Besucher nach 8 Uhr, aber nicht doppelt.
 
 Die Intervalle einiger Prüfungen lassen sich über die Voreinstellungen
 `fernschach_intervall_memberbridgeCheck` und `fernschach_intervall_membershipsCheck`
@@ -584,6 +591,28 @@ Antragsteller.
 
 Empfänger und Absender stehen in *System → Einstellungen*. Einzelheiten in
 [docs/BEITRITTSERKLAERUNG.md](docs/BEITRITTSERKLAERUNG.md).
+
+### Anträge verfolgen: Status, Morgen-E-Mail und Hinweis
+
+Jeder Antrag bekommt am Spieler den Status **Antrag eingegangen**, das
+Eingangsdatum und ein Protokoll (Abschnitt *Antrag auf Mitgliedschaft*).
+Solange der Status „eingegangen“ ist, gilt der Antrag als offen. Offene
+Anträge erscheinen
+
+* jeden Morgen ab 8 Uhr in einer **E-Mail an Präsident und Turnierdirektor**,
+  aber nur, wenn überhaupt etwas offen ist. Darin stehen nur Name, Eingang und
+  Link, keine Bank- oder Geburtsdaten. Neue Anträge (jünger als 24 Stunden)
+  sind als neu markiert, Anträge, die länger als drei Tage offen sind, rot;
+* nach dem Anmelden als **Hinweis auf der Startseite des Backends**, mit
+  Links auf die Anträge. Sind Anträge länger als drei Tage offen, ist der
+  Hinweis rot, und Contao 5 zählt ihn im Glockensymbol der Kopfzeile mit.
+
+Erledigt ist ein Antrag, sobald der Status auf **Aufgenommen** oder
+**Abgelehnt** steht. Jeder Statuswechsel und jede E-Mail zum Antrag landet
+mit Datum im Protokoll. Die Morgen-E-Mail lässt sich in den Einstellungen
+abschalten und in der Spielerliste über **Morgen-E-Mail senden** jederzeit
+von Hand auslösen. Mehr dazu in
+[docs/BEITRITTSERKLAERUNG.md](docs/BEITRITTSERKLAERUNG.md#status-protokoll-und-morgen-e-mail).
 
 ### Der alte Weg über ein Contao-Formular
 

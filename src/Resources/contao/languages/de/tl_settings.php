@@ -25,6 +25,8 @@ $GLOBALS['TL_LANG']['tl_settings']['fernschach_turnierdirektorEmail'] = array('E
 $GLOBALS['TL_LANG']['tl_settings']['fernschach_schatzmeisterName'] = array('Name Schatzmeister','Name des Schatzmeisters. Er wird angeschrieben, wenn in der Verwaltung ein Todesfall erfasst wird.');
 $GLOBALS['TL_LANG']['tl_settings']['fernschach_schatzmeisterEmail'] = array('E-Mail-Adresse Schatzmeister','E-Mail-Adresse des Schatzmeisters. Fehlt sie, unterbleibt die Nachricht über einen Todesfall und es entsteht stattdessen ein Eintrag im Systemprotokoll.');
 $GLOBALS['TL_LANG']['tl_settings']['fernschach_hinweis_kontoauszug'] = array('Hinweis Kontoauszug','Hinweistext statt der Kontoauszug-Ausgabe, wenn Benutzer kein BdF-Mitglied ist.');
+$GLOBALS['TL_LANG']['tl_settings']['fernschach_morgenmail'] = array('Morgen-E-Mail verschicken', 'Jeden Morgen ab 8 Uhr eine E-Mail mit den offenen Anträgen auf Mitgliedschaft verschicken, aber nur, wenn etwas offen ist. Pünktlich um 8 Uhr nur mit einem Zeitplan für contao:cron auf dem Server.');
+$GLOBALS['TL_LANG']['tl_settings']['fernschach_morgenmailEmpfaenger'] = array('Empfänger der Morgen-E-Mail', 'Präsident und Turnierdirektor, mehrere Adressen durch Komma getrennt. Jeder bekommt eine eigene E-Mail.');
 $GLOBALS['TL_LANG']['tl_settings']['fernschach_check_turnieranmeldung'] = array('Prüfungen bei Turnieranmeldungen','Welche Voraussetzungen eine Anmeldung oder Bewerbung erfüllen muss. Ohne Auswahl gelten alle Prüfungen. Option 2 wirkt nur zusammen mit Option 1.');
 
 $GLOBALS['TL_LANG']['tl_settings']['fernschach_sepa_legend'] = 'Fernschach-Verwaltung: SEPA-Lastschrift';

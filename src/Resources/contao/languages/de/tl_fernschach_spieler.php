@@ -362,3 +362,12 @@ $GLOBALS['TL_LANG']['tl_fernschach_spieler']['filter_emails'] ='E-Mails vorhande
  */
 
 $GLOBALS['TL_LANG']['tl_fernschach_spieler']['imagickNotInstalled'] = 'PDF-Vorschau nicht möglich. Imagick nicht installiert.';
+
+/**
+ * Antrag auf Mitgliedschaft (Etappe 1 des Mitgliederablaufs)
+ */
+$GLOBALS['TL_LANG']['tl_fernschach_spieler']['antrag_legend'] = 'Antrag auf Mitgliedschaft';
+$GLOBALS['TL_LANG']['tl_fernschach_spieler']['antragStatus'] = array('Status des Antrags', 'Solange der Antrag „eingegangen“ ist, gilt er als offen: Er steht in der Morgen-E-Mail und als Hinweis auf der Startseite des Backends. Bei Bestandsmitgliedern bleibt das Feld leer.');
+$GLOBALS['TL_LANG']['tl_fernschach_spieler']['antragDatum'] = array('Eingang des Antrags', 'Wird beim Absenden des Formulars gesetzt. Fehlt es, wenn ein Antrag von Hand auf „eingegangen“ gesetzt wird, gilt der heutige Tag.');
+$GLOBALS['TL_LANG']['tl_fernschach_spieler']['antragProtokoll'] = array('Protokoll', 'Jeder Statuswechsel und jede E-Mail zum Antrag mit Datum. Wird automatisch geführt.');
+$GLOBALS['TL_LANG']['tl_fernschach_spieler']['morgenmail'] = array('Morgen-E-Mail senden', 'Die Liste der offenen Anträge jetzt an die Empfänger aus den Einstellungen senden');

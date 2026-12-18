@@ -13,6 +13,7 @@ use Contao\Config;
 use Contao\CoreBundle\Monolog\ContaoContext;
 use Contao\Database;
 use Contao\Form;
+use Schachbulle\ContaoFernschachBundle\Classes\Antraege;
 use Schachbulle\ContaoFernschachBundle\Classes\Scope;
 
 /**
@@ -85,6 +86,10 @@ class Beitrittsformularpuefung
 					'email1'         => isset($submittedData['email']) ? $submittedData['email'] : '',
 					'memberId'       => isset($submittedData['mitgliedsnummer']) ? $submittedData['mitgliedsnummer'] : '',
 					'info_beitritt'  => $info_beitritt,
+					// Offen, bis jemand im Backend den Status ändert (Etappe 1 des Mitgliederablaufs)
+					'antragStatus'   => Antraege::EINGEGANGEN,
+					'antragDatum'    => time(),
+					'antragProtokoll' => Antraege::protokollzeile('Antrag über das Contao-Formular eingegangen'),
 					'published'      => 1,
 				);
 				$objInsert = Database::getInstance()->prepare("INSERT INTO tl_fernschach_spieler %s")

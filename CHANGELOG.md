@@ -1,5 +1,13 @@
 # Fernschach-Verwaltung Changelog
 
+## Version 2.19.0 (2026-12-18)
+
+* Add: **Status für Anträge auf Mitgliedschaft.** Am Spieler neuer Abschnitt *Antrag auf Mitgliedschaft* mit *Status des Antrags* (eingegangen, aufgenommen, abgelehnt; auch im Filter), *Eingang des Antrags* und einem *Protokoll*, in dem jeder Statuswechsel und jede E-Mail zum Antrag mit Datum steht. Die Beitrittserklärung setzt den Status beim Absenden auf *eingegangen*, auch auf dem alten Weg über ein Contao-Formular
+* Add: **Morgen-E-Mail** mit den offenen Anträgen an Präsident und Turnierdirektor, täglich ab 8 Uhr, nur wenn etwas offen ist; nur Name, Eingang und Link. Neue Anträge sind markiert, Anträge, die länger als drei Tage offen sind, rot. Einstellungen *Morgen-E-Mail verschicken* und *Empfänger der Morgen-E-Mail*; von Hand über *Morgen-E-Mail senden* in der Spielerliste
+* Add: Hinweis auf offene Anträge auf der Startseite des Backends (Hook `getSystemMessages`), rot bei Anträgen, die länger als drei Tage offen sind
+* Add: Tests für die Regeln der Morgen-E-Mail
+* Hinweis zum Update: `contao:migrate` ergänzt `tl_fernschach_spieler` um die Spalten `antragStatus`, `antragDatum` und `antragProtokoll`. Danach in den Einstellungen die Morgen-E-Mail einschalten und die Empfänger eintragen. Für pünktlichen Versand um 8 Uhr einen Server-Zeitplan für `contao:cron` einrichten
+
 ## Version 2.18.0 (2026-12-15)
 
 * Add: Spielerfeld *Beitrag 2027 bezahlt* (`beitrag2027`) unter *Beitragszahlung*, wie *Beitrag 2026 bezahlt*; auch im Filter der Spielerliste

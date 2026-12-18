@@ -47,6 +47,15 @@ services:
         tags:
             - { name: contao.cronjob, interval: daily, method: onDaily }
 
+    # Morgen-E-Mail mit den offenen Anträgen, täglich ab 8 Uhr. Cron-Ausdruck
+    # ohne @ schreiben: Contao ersetzt Schlagworte per str_replace, aus
+    # "@daily" würde "@@daily" und der Container ließe sich nicht mehr bauen.
+    Schachbulle\ContaoFernschachBundle\Cron\Morgenmail:
+        arguments:
+            - '@contao.framework'
+        tags:
+            - { name: contao.cronjob, interval: '0 8 * * *', method: onMorgen }
+
     # Der schrittweise ICCF-Import wird vom Backend aus per fetch() angesprochen
     # und muss deshalb als öffentlicher Dienst unter seinem Klassennamen
     # erreichbar sein — so lautet der _controller-Eintrag in der routes.yaml.

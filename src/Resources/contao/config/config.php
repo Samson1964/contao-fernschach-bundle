@@ -49,6 +49,7 @@ $GLOBALS['BE_MOD']['fernschach'] = array
 		'send'                => array('Schachbulle\ContaoFernschachBundle\Classes\Mailer', 'send'), 
 		'pruefeMitgliedschaften' => array('Schachbulle\ContaoFernschachBundle\Classes\Mitgliedschaftsdaten', 'run'),
 		'pruefeVerstorbene' => array('Schachbulle\ContaoFernschachBundle\Classes\Todesfall', 'run'),
+		'morgenmail'          => array('Schachbulle\ContaoFernschachBundle\Classes\Antraege', 'vonHand'),
 	),
 	'fernschach-turniere'     => array
 	(
@@ -181,6 +182,8 @@ $GLOBALS['BE_FFL']['tournamentTree'] = 'Schachbulle\ContaoFernschachBundle\Widge
 // Newsletter modifizieren, falls Serienmail Fernschach-Verwaltung
 $GLOBALS['TL_HOOKS']['parseTemplate'][] = array('Schachbulle\ContaoFernschachBundle\Hooks\Newsletter', 'NewsletterTags');
 $GLOBALS['TL_HOOKS']['parseBackendTemplate'][] = array('Schachbulle\ContaoFernschachBundle\Hooks\Template', 'BackendTemplate');
+// Offene Anträge auf Mitgliedschaft als Hinweis auf der Startseite des Backends
+$GLOBALS['TL_HOOKS']['getSystemMessages'][] = array('Schachbulle\ContaoFernschachBundle\Classes\Antraege', 'systemnachricht');
 // Formularversendung prüfen: Beitrittserklärung verarbeiten
 $GLOBALS['TL_HOOKS']['processFormData'][] = array('Schachbulle\ContaoFernschachBundle\EventListener\Beitrittsformularpuefung', '__invoke');
 

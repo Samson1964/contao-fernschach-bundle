@@ -153,7 +153,7 @@ class Beitrittserklaerung extends Module
 		}
 
 		Beitritt::meldeSchatzmeister($intId, $arrWerte, $arrDoppelt);
-		Beitritt::bestaetigeAntragsteller($arrWerte);
+		Beitritt::bestaetigeAntragsteller($arrWerte, $intId);
 
 		Controller::redirect(Controller::addToUrl('send=1', true, array('send')));
 	}

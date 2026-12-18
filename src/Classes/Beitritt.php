@@ -323,6 +323,10 @@ class Beitritt
 		}
 
 		$arrSatz['info_beitritt'] = self::infotext($arrWerte);
+		// Offen, bis jemand im Backend den Status ändert (Etappe 1 des Mitgliederablaufs)
+		$arrSatz['antragStatus'] = Antraege::EINGEGANGEN;
+		$arrSatz['antragDatum'] = time();
+		$arrSatz['antragProtokoll'] = Antraege::protokollzeile('Antrag über das Formular eingegangen');
 
 		$objNeu = Database::getInstance()->prepare('INSERT INTO tl_fernschach_spieler %s')
 		                                  ->set($arrSatz)
@@ -468,6 +472,7 @@ class Beitritt
 			}
 
 			$objEmail->sendTo(array($strSchatzmeister ? $strSchatzmeister.' <'.$strEmpfaenger.'>' : $strEmpfaenger));
+			Antraege::protokolliere((int) $intId, 'Meldung an '.($strSchatzmeister ?: $strEmpfaenger).' verschickt');
 		}
 		catch (\Throwable $objFehler)
 		{
@@ -489,11 +494,15 @@ class Beitritt
 	 * Ohne E-Mail-Adresse — sie ist kein Pflichtfeld — unterbleibt die
 	 * Bestätigung; der Antrag ist trotzdem gestellt.
 	 *
+	 * Der Versand wird im Protokoll des Antrags vermerkt, sofern die ID des
+	 * neuen Datensatzes mitkommt.
+	 *
 	 * @param array $arrWerte Die geprüften Werte
+	 * @param int   $intId    ID des neuen Spielerdatensatzes; 0, wenn unbekannt
 	 *
 	 * @return bool True, wenn die Bestätigung verschickt wurde
 	 */
-	public static function bestaetigeAntragsteller($arrWerte)
+	public static function bestaetigeAntragsteller($arrWerte, $intId = 0)
 	{
 		$strEmpfaenger = trim((string) ($arrWerte['email'] ?? ''));
 
@@ -521,6 +530,7 @@ class Beitritt
 			$objEmail->subject = 'Ihre Beitrittserklärung zum BdF';
 			$objEmail->html = $strText;
 			$objEmail->sendTo(array($strName.' <'.$strEmpfaenger.'>'));
+			Antraege::protokolliere((int) $intId, 'Eingangsbestätigung an den Antragsteller verschickt');
 		}
 		catch (\Throwable $objFehler)
 		{
