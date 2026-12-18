@@ -72,13 +72,101 @@ table.tl_fernschach_tabelle td {
 	font-size: 15px;
 }
 
+/* Contao 5 liefert --blue für hell und dunkel, 4.13 nimmt den Ersatzwert */
 #main .fernschach-doku a {
-	color: blue;
+	color: var(--blue, #006494);
 }
 
 #main .fernschach-doku ol li {
 	list-style-type: decimal;
 	margin-left: 20px;
+}
+
+/* Dokumentation aus README.md und docs/ (Classes/Handbuch.php). Farben
+   halbdurchsichtig, damit sie im hellen und im dunklen Backend passen. */
+#main .fernschach-doku ul li {
+	list-style-type: disc;
+	margin-left: 20px;
+}
+
+#main .fernschach-doku p,
+#main .fernschach-doku ul,
+#main .fernschach-doku ol,
+#main .fernschach-doku table,
+#main .fernschach-doku pre {
+	margin-bottom: 12px;
+}
+
+#main .fernschach-doku h2,
+#main .fernschach-doku h3 {
+	margin-top: 24px;
+}
+
+#main .fernschach-doku table {
+	border-collapse: collapse;
+}
+
+#main .fernschach-doku th,
+#main .fernschach-doku td {
+	padding: 5px 8px;
+	border: 1px solid rgba(128, 128, 128, 0.4);
+	vertical-align: top;
+	text-align: left;
+	font-size: 14px;
+}
+
+#main .fernschach-doku th {
+	background: rgba(128, 128, 128, 0.12);
+}
+
+#main .fernschach-doku code {
+	padding: 1px 4px;
+	border-radius: 3px;
+	background: rgba(128, 128, 128, 0.15);
+	font-size: 0.9em;
+}
+
+#main .fernschach-doku pre {
+	padding: 10px;
+	overflow-x: auto;
+	border-radius: 3px;
+	background: rgba(128, 128, 128, 0.15);
+}
+
+#main .fernschach-doku pre code {
+	padding: 0;
+	background: none;
+}
+
+#main .fernschach-doku hr {
+	margin: 20px 0;
+	border: 0;
+	border-top: 1px solid rgba(128, 128, 128, 0.4);
+}
+
+#main .fernschach-doku-uebersicht {
+	margin-bottom: 20px;
+	padding: 10px 15px;
+	border: 1px solid rgba(128, 128, 128, 0.4);
+	border-radius: 3px;
+}
+
+#main .fernschach-doku-uebersicht ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 20px;
+	margin: 0 0 8px;
+}
+
+#main .fernschach-doku .fernschach-doku-uebersicht li {
+	margin-left: 0;
+	list-style-type: none;
+	font-size: 14px;
+}
+
+#main .fernschach-doku-uebersicht p {
+	margin: 0;
+	font-size: 13px;
 }
 
 table.fernschach_kopf th {

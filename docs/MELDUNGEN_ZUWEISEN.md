@@ -3,16 +3,16 @@
 ## tl_fernschach_turniere_meldungen (M)
 
 - id         = automatische Datensatznummer der Meldung
-- pid        = id des Turniers aus tl_fernschach_turniere, zu der die Meldung gehört
+- pid        = id des Turniers aus tl_fernschach_turniere, zu der die Meldung gehÃ¶rt
 - teilnehmer = id der Turniergruppe, der die Meldung zugeordnet wurde
 
 ## tl_fernschach_turniere_spieler (S)
 
 - id         = automatische Datensatznummer der Meldung
-- pid        = id der Turniergruppe aus tl_fernschach_turniere, zu der die Meldung gehört
+- pid        = id der Turniergruppe aus tl_fernschach_turniere, zu der die Meldung gehÃ¶rt
 - meldungId  = id der Meldung aus tl_fernschach_turniere_meldungen
 
-## Verknüpfungen
+## VerknÃ¼pfungen
 
 M.id = S.meldungId
 M.teilnehmer = S.pid
@@ -20,10 +20,10 @@ M.teilnehmer = S.pid
 ## Programmablauf
 
 * Meldung in M eintragen
-* M.teilnehmer ist 0, da keine Turniergruppe verknüpft ist
+* M.teilnehmer ist 0, da keine Turniergruppe verknÃ¼pft ist
 
 * Spieler in S eintragen
-* Folgende Spieler werden vorgeschlagen für S.meldungId:
+* Folgende Spieler werden vorgeschlagen fÃ¼r S.meldungId:
 ** M.teilnehmer = 0 (noch keiner Gruppe zugeordnet)
 
 

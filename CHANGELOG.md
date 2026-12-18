@@ -1,5 +1,13 @@
 # Fernschach-Verwaltung Changelog
 
+## Version 2.21.0 (2026-12-18)
+
+* Add: **Die Dokumentation im Backend zeigt jetzt die vollständige Dokumentation**: Überblick (README), alle Anleitungen aus `docs/` und das Änderungsprotokoll, mit einer Übersicht zum Wechseln und einem Verweis auf dieselbe Seite auf GitHub. Es sind dieselben Dateien wie auf GitHub, in der Fassung der installierten Version; Querverweise und Sprungmarken funktionieren im Backend. Bisher stand dort nur ein Hinweis auf GitHub und ein veralteter Abschnitt über Serienmails
+* Change: `composer.json` verlangt `league/commonmark` ^2.4 ausdrücklich. Es kam schon bisher mit Contao
+* Fix: `docs/MELDUNGEN_ZUWEISEN.md` war in ISO-8859-1 gespeichert; auf GitHub erschienen die Umlaute falsch. Die Datei ist jetzt UTF-8
+* Fix: Verweise in der Dokumentation waren im dunklen Backend von Contao 5 kaum lesbar (fest blau); sie nehmen jetzt die Verweisfarbe des Backends
+* Add: Test, der jeden Verweis und jede Sprungmarke in README, `docs/` und CHANGELOG prüft
+
 ## Version 2.20.1 (2026-12-18)
 
 * Fix: Das Feld *Einzugsdatum* der Serienschreiben war ohne Eintrag mit 01.01.1970 vorbelegt, etwa bei Text 2. Es bleibt jetzt leer, auch bei schon gespeicherten Vorlagen

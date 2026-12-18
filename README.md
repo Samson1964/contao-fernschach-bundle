@@ -260,7 +260,12 @@ Altersgruppe und Geschlecht als Excel-Datei ausgeben.
 
 ### Dokumentation
 
-Zeigt die Kurzdokumentation der Erweiterung im Backend an.
+Zeigt diese Dokumentation im Backend an: den Überblick (diese Datei), alle
+Anleitungen aus `docs/` und das Änderungsprotokoll, oben eine Übersicht zum
+Wechseln. Es sind dieselben Dateien wie auf GitHub, sie werden beim Aufruf
+umgewandelt — was hier steht, steht also auch im Backend, in der Fassung der
+installierten Version. Querverweise und Sprungmarken funktionieren im Backend,
+Verweise auf Quelltext führen auf GitHub.
 
 ## Frontend-Module
 
@@ -719,6 +724,12 @@ CONTAO_AUTOLOAD=/pfad/zur/contao-installation/vendor/autoload.php vendor/bin/php
 
 Ohne `CONTAO_AUTOLOAD` überspringen sich die Tests, die Contao brauchen, statt
 mit einem Fehler abzubrechen.
+
+Die Dokumentation steht nur an einer Stelle: `README.md`, `docs/*.md` und
+`CHANGELOG.md`, in UTF-8. Das Backend-Modul *Dokumentation*
+(`Classes/Handbuch.php`) zeigt jede Datei aus `docs/` von selbst an, Titel ist
+ihre erste Überschrift. Der Test `HandbuchTest` prüft jeden Verweis und jede
+Sprungmarke in allen Dokumenten.
 
 ## Weiterführende Dokumentation
 
