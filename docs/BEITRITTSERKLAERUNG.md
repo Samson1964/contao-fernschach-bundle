@@ -43,9 +43,8 @@ Contao-Formular wird dafür nicht gebraucht.
 Das Aussehen kommt aus `fernschach_formular.css` und setzt sich gegen das Theme
 durch. Nötig ist das, weil verbreitete Themes — auf bdf-fernschachbund.de etwa
 Materialize — Ankreuz- und Auswahlfelder ausblenden und durch eigene Zeichnungen
-ersetzen, die eine bestimmte Markup-Folge voraussetzen. Ist das Betriebssystem
-des Besuchers dunkel eingestellt, erscheint das Formular als dunkler Kasten mit
-heller Schrift, sonst hell.
+ersetzen, die eine bestimmte Markup-Folge voraussetzen. Das Formular erscheint
+immer hell, auch wenn das Betriebssystem des Besuchers dunkel eingestellt ist.
 
 In *System → Einstellungen*, Legende **Fernschach-Verwaltung**:
 

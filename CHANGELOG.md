@@ -1,5 +1,9 @@
 # Fernschach-Verwaltung Changelog
 
+## Version 2.22.1 (2026-12-22)
+
+* Change: Das dunkle Erscheinungsbild der Formulare (Antrag auf Mitgliedschaft, Turnier- und Mannschaftsmeldung) ist entfernt. Es richtete sich nach dem Betriebssystem des Besuchers und stand seit 2.22.0 als dunkler Kasten auf der hellen Website, davor als helle Schrift auf weißem Grund. Die Formulare erscheinen jetzt immer hell, mit den Farben der Website
+
 ## Version 2.22.0 (2026-12-18)
 
 Etappe 3 des Mitgliederablaufs: vom Antrag bis zum spielberechtigten Mitglied.
